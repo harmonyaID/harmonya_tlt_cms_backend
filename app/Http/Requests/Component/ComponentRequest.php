@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Component;
 
-use GlobalXtreme\Validation\Support\FormRequest;
+use Logia\Core\Validation\Support\FormRequest;
 
 class ComponentRequest extends FormRequest
 {
@@ -11,6 +11,7 @@ class ComponentRequest extends FormRequest
      */
     public function authorize(): bool
     {
+
         return true;
     }
 
@@ -22,7 +23,8 @@ class ComponentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => 'required|string'
+            'name' => 'required|string',
+            'eventId' => 'string|nullable'
         ];
     }
 }
