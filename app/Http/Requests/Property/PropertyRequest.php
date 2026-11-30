@@ -14,6 +14,18 @@ class PropertyRequest extends FormRequest
         return true;
     }
 
+    /** form-data sends "deleteRoomIds" as "1,2" or as a single value */
+    protected function prepareForValidation(): void
+    {
+        $ids = $this->input('deleteRoomIds');
+
+        if ($this->has('deleteRoomIds') && !is_array($ids)) {
+            $this->merge([
+                'deleteRoomIds' => array_values(array_filter(array_map('trim', explode(',', (string) $ids)), fn ($id) => $id !== '')),
+            ]);
+        }
+    }
+
     public function rules()
     {
         $propertyId = $this->route('id');
@@ -28,7 +40,7 @@ class PropertyRequest extends FormRequest
             'roomType' => 'nullable|string',
             'occupancy' => 'nullable|integer|min:0',
             'propertySize' => 'nullable|numeric|min:0',
-            'statusId' => 'required|integer',
+            'statusId' => 'nullable|integer',
             'cleaningStatusId' => 'nullable|integer',
             'sourceTypeId' => 'nullable|integer|exists:property_source_types,id',
             'currency' => 'nullable|string|max:10',
@@ -37,6 +49,7 @@ class PropertyRequest extends FormRequest
             'addresses' => 'nullable|array',
             'addresses.*.typeId' => 'required|integer',
             'addresses.*.address' => 'nullable|string',
+            'addresses.*.areaId' => 'nullable|integer|exists:property_areas,id',
             'addresses.*.buildingName' => 'nullable|string',
             'addresses.*.latitude' => 'nullable|numeric',
             'addresses.*.longitude' => 'nullable|numeric',
@@ -58,6 +71,8 @@ class PropertyRequest extends FormRequest
             'rooms.*.bedTypeId' => 'nullable|integer|exists:property_bed_types,id',
             'rooms.*.bedCount' => 'nullable|integer|min:0',
             'rooms.*.order' => 'nullable|integer',
+            'deleteRoomIds' => 'nullable|array',
+            'deleteRoomIds.*' => 'integer',
 
             'availability' => 'nullable|array',
             'availability.defaultAvailabilityId' => 'nullable|integer',
@@ -103,8 +118,12 @@ class PropertyRequest extends FormRequest
             'features.*.featureId' => 'required_with:features|integer|exists:setting_property_features,id',
             'features.*.value' => 'nullable|string',
 
-            'floorplanImage' => [ 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120', ],
-            
+            'floorplanImage' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120',],
+
+            'whyYoullLoveThis' => 'nullable|array',
+            'whyYoullLoveThis.*.title' => 'required_with:whyYoullLoveThis|string|max:255',
+            'whyYoullLoveThis.*.value' => 'nullable|string',
+
             'seo' => 'nullable|array',
         ], SeoRule::rules('seo.', $property?->seo), AcfRule::rules());
     }

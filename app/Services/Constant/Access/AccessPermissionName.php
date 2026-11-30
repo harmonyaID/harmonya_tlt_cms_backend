@@ -55,6 +55,13 @@ class AccessPermissionName
     const STAFF_MEDIA_PARTNER_UPDATE = AccessGroup::STAFF . '.media-partner.update';
     const STAFF_MEDIA_PARTNER_DELETE = AccessGroup::STAFF . '.media-partner.delete';
 
+    // Lembongan Area
+    const STAFF_LEMBONGAN_AREA = AccessGroup::STAFF . '.lembongan-area.*';
+    const STAFF_LEMBONGAN_AREA_VIEW = AccessGroup::STAFF . '.lembongan-area.view';
+    const STAFF_LEMBONGAN_AREA_CREATE = AccessGroup::STAFF . '.lembongan-area.create';
+    const STAFF_LEMBONGAN_AREA_UPDATE = AccessGroup::STAFF . '.lembongan-area.update';
+    const STAFF_LEMBONGAN_AREA_DELETE = AccessGroup::STAFF . '.lembongan-area.delete';
+
     // Website Contact Form
     const STAFF_WEBSITE_CONTACT_FORM = AccessGroup::STAFF . '.website-contact-form.*';
     const STAFF_WEBSITE_CONTACT_FORM_VIEW = AccessGroup::STAFF . '.website-contact-form.view';
@@ -118,6 +125,13 @@ class AccessPermissionName
     const STAFF_BLOG_TAG_CREATE = AccessGroup::STAFF . '.blog-tag.create';
     const STAFF_BLOG_TAG_UPDATE = AccessGroup::STAFF . '.blog-tag.update';
     const STAFF_BLOG_TAG_DELETE = AccessGroup::STAFF . '.blog-tag.delete';
+
+    // Blog Affiliate
+    const STAFF_BLOG_AFFILIATE = AccessGroup::STAFF . '.blog-affiliate.*';
+    const STAFF_BLOG_AFFILIATE_VIEW = AccessGroup::STAFF . '.blog-affiliate.view';
+    const STAFF_BLOG_AFFILIATE_CREATE = AccessGroup::STAFF . '.blog-affiliate.create';
+    const STAFF_BLOG_AFFILIATE_UPDATE = AccessGroup::STAFF . '.blog-affiliate.update';
+    const STAFF_BLOG_AFFILIATE_DELETE = AccessGroup::STAFF . '.blog-affiliate.delete';
 
     // Blog
     const STAFF_BLOG = AccessGroup::STAFF . '.blog.*';
@@ -249,6 +263,13 @@ class AccessPermissionName
     const STAFF_PROPERTY_TYPE_UPDATE = AccessGroup::STAFF . '.property-type.update';
     const STAFF_PROPERTY_TYPE_DELETE = AccessGroup::STAFF . '.property-type.delete';
 
+    // Property Area
+    const STAFF_PROPERTY_AREA = AccessGroup::STAFF . '.property-area.*';
+    const STAFF_PROPERTY_AREA_VIEW = AccessGroup::STAFF . '.property-area.view';
+    const STAFF_PROPERTY_AREA_CREATE = AccessGroup::STAFF . '.property-area.create';
+    const STAFF_PROPERTY_AREA_UPDATE = AccessGroup::STAFF . '.property-area.update';
+    const STAFF_PROPERTY_AREA_DELETE = AccessGroup::STAFF . '.property-area.delete';
+
     // Property Source Type
     const STAFF_PROPERTY_SOURCE_TYPE = AccessGroup::STAFF . '.property-source-type.*';
     const STAFF_PROPERTY_SOURCE_TYPE_VIEW = AccessGroup::STAFF . '.property-source-type.view';
@@ -304,6 +325,20 @@ class AccessPermissionName
     const STAFF_PROPERTY_REVIEW_UPDATE = AccessGroup::STAFF . '.property-review.update';
     const STAFF_PROPERTY_REVIEW_DELETE = AccessGroup::STAFF . '.property-review.delete';
 
+    // Property Variant
+    const STAFF_PROPERTY_VARIANT = AccessGroup::STAFF . '.property-variant.*';
+    const STAFF_PROPERTY_VARIANT_VIEW = AccessGroup::STAFF . '.property-variant.view';
+    const STAFF_PROPERTY_VARIANT_CREATE = AccessGroup::STAFF . '.property-variant.create';
+    const STAFF_PROPERTY_VARIANT_UPDATE = AccessGroup::STAFF . '.property-variant.update';
+    const STAFF_PROPERTY_VARIANT_DELETE = AccessGroup::STAFF . '.property-variant.delete';
+
+    // Property Variant Review
+    const STAFF_PROPERTY_VARIANT_REVIEW = AccessGroup::STAFF . '.property-variant-review.*';
+    const STAFF_PROPERTY_VARIANT_REVIEW_VIEW = AccessGroup::STAFF . '.property-variant-review.view';
+    const STAFF_PROPERTY_VARIANT_REVIEW_CREATE = AccessGroup::STAFF . '.property-variant-review.create';
+    const STAFF_PROPERTY_VARIANT_REVIEW_UPDATE = AccessGroup::STAFF . '.property-variant-review.update';
+    const STAFF_PROPERTY_VARIANT_REVIEW_DELETE = AccessGroup::STAFF . '.property-variant-review.delete';
+
     // API Configuration (Open API Features)
     const STAFF_API_CONFIGURATION = AccessGroup::STAFF . '.api-configuration.*';
     const STAFF_API_CONFIGURATION_VIEW = AccessGroup::STAFF . '.api-configuration.view';
@@ -317,6 +352,13 @@ class AccessPermissionName
     // System Cache
     const STAFF_SYSTEM_CACHE_RUN = AccessGroup::STAFF . '.system-cache.run';
 
+    // Property Feature
+    const STAFF_PROPERTY_FEATURE = AccessGroup::STAFF . '.property-feature.*';
+    const STAFF_PROPERTY_FEATURE_VIEW = AccessGroup::STAFF . '.property-feature.view';
+    const STAFF_PROPERTY_FEATURE_CREATE = AccessGroup::STAFF . '.property-feature.create';
+    const STAFF_PROPERTY_FEATURE_UPDATE = AccessGroup::STAFF . '.property-feature.update';
+    const STAFF_PROPERTY_FEATURE_DELETE = AccessGroup::STAFF . '.property-feature.delete';
+
     const STAFF_OPTION = [
         self::STAFF_DASHBOARD,
         self::STAFF_DASHBOARD_VIEW,
@@ -326,6 +368,11 @@ class AccessPermissionName
         self::STAFF_SETTING_CREATE,
         self::STAFF_SETTING_UPDATE,
         self::STAFF_SETTING_DELETE,
+        self::STAFF_PROPERTY_FEATURE,
+        self::STAFF_PROPERTY_FEATURE_VIEW,
+        self::STAFF_PROPERTY_FEATURE_CREATE,
+        self::STAFF_PROPERTY_FEATURE_UPDATE,
+        self::STAFF_PROPERTY_FEATURE_DELETE,
         self::STAFF_STAFF,
         self::STAFF_STAFF_VIEW,
         self::STAFF_STAFF_CREATE,
@@ -356,6 +403,12 @@ class AccessPermissionName
         self::STAFF_MEDIA_PARTNER_CREATE,
         self::STAFF_MEDIA_PARTNER_UPDATE,
         self::STAFF_MEDIA_PARTNER_DELETE,
+
+        self::STAFF_LEMBONGAN_AREA,
+        self::STAFF_LEMBONGAN_AREA_VIEW,
+        self::STAFF_LEMBONGAN_AREA_CREATE,
+        self::STAFF_LEMBONGAN_AREA_UPDATE,
+        self::STAFF_LEMBONGAN_AREA_DELETE,
 
         self::STAFF_WEBSITE_CONTACT_FORM,
         self::STAFF_WEBSITE_CONTACT_FORM_VIEW,
@@ -393,11 +446,23 @@ class AccessPermissionName
         self::STAFF_BOAT_COMPONENT_TYPE_UPDATE,
         self::STAFF_BOAT_COMPONENT_TYPE_DELETE,
 
+        self::STAFF_BOAT_CONTACT_FORM,
+        self::STAFF_BOAT_CONTACT_FORM_VIEW,
+        self::STAFF_BOAT_CONTACT_FORM_CREATE,
+        self::STAFF_BOAT_CONTACT_FORM_UPDATE,
+        self::STAFF_BOAT_CONTACT_FORM_DELETE,
+
         self::STAFF_BLOG,
         self::STAFF_BLOG_VIEW,
         self::STAFF_BLOG_CREATE,
         self::STAFF_BLOG_UPDATE,
         self::STAFF_BLOG_DELETE,
+
+        self::STAFF_OFFER,
+        self::STAFF_OFFER_VIEW,
+        self::STAFF_OFFER_CREATE,
+        self::STAFF_OFFER_UPDATE,
+        self::STAFF_OFFER_DELETE,
 
         self::STAFF_OFFER_CATEGORY,
         self::STAFF_OFFER_CATEGORY_VIEW,
@@ -435,6 +500,12 @@ class AccessPermissionName
         self::STAFF_BLOG_TAG_UPDATE,
         self::STAFF_BLOG_TAG_DELETE,
 
+        self::STAFF_BLOG_AFFILIATE,
+        self::STAFF_BLOG_AFFILIATE_VIEW,
+        self::STAFF_BLOG_AFFILIATE_CREATE,
+        self::STAFF_BLOG_AFFILIATE_UPDATE,
+        self::STAFF_BLOG_AFFILIATE_DELETE,
+
         self::STAFF_EXPERIENCE_TYPE,
         self::STAFF_EXPERIENCE_TYPE_VIEW,
         self::STAFF_EXPERIENCE_TYPE_CREATE,
@@ -458,7 +529,7 @@ class AccessPermissionName
         self::STAFF_EXPERIENCE_TAG_CREATE,
         self::STAFF_EXPERIENCE_TAG_UPDATE,
         self::STAFF_EXPERIENCE_TAG_DELETE,
-        
+
         self::STAFF_ISLAND_GUIDE_TYPE,
         self::STAFF_ISLAND_GUIDE_TYPE_VIEW,
         self::STAFF_ISLAND_GUIDE_TYPE_CREATE,
@@ -486,6 +557,7 @@ class AccessPermissionName
         self::STAFF_MENU_VIEW,
         self::STAFF_MENU_CREATE,
         self::STAFF_MENU_UPDATE,
+        self::STAFF_MENU_DELETE,
 
         self::STAFF_HOMEPAGE,
         self::STAFF_HOMEPAGE_VIEW,
@@ -508,6 +580,12 @@ class AccessPermissionName
         self::STAFF_PROPERTY_TYPE_CREATE,
         self::STAFF_PROPERTY_TYPE_UPDATE,
         self::STAFF_PROPERTY_TYPE_DELETE,
+
+        self::STAFF_PROPERTY_AREA,
+        self::STAFF_PROPERTY_AREA_VIEW,
+        self::STAFF_PROPERTY_AREA_CREATE,
+        self::STAFF_PROPERTY_AREA_UPDATE,
+        self::STAFF_PROPERTY_AREA_DELETE,
 
         self::STAFF_PROPERTY_SOURCE_TYPE,
         self::STAFF_PROPERTY_SOURCE_TYPE_VIEW,
@@ -544,6 +622,18 @@ class AccessPermissionName
         self::STAFF_PROPERTY_REVIEW_CREATE,
         self::STAFF_PROPERTY_REVIEW_UPDATE,
         self::STAFF_PROPERTY_REVIEW_DELETE,
+
+        self::STAFF_PROPERTY_VARIANT,
+        self::STAFF_PROPERTY_VARIANT_VIEW,
+        self::STAFF_PROPERTY_VARIANT_CREATE,
+        self::STAFF_PROPERTY_VARIANT_UPDATE,
+        self::STAFF_PROPERTY_VARIANT_DELETE,
+
+        self::STAFF_PROPERTY_VARIANT_REVIEW,
+        self::STAFF_PROPERTY_VARIANT_REVIEW_VIEW,
+        self::STAFF_PROPERTY_VARIANT_REVIEW_CREATE,
+        self::STAFF_PROPERTY_VARIANT_REVIEW_UPDATE,
+        self::STAFF_PROPERTY_VARIANT_REVIEW_DELETE,
 
         self::STAFF_PROPERTY_CONTACT_FORM,
         self::STAFF_PROPERTY_CONTACT_FORM_VIEW,

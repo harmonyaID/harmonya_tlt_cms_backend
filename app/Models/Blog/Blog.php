@@ -67,6 +67,23 @@ class Blog extends BaseModel
     {
         return $this->belongsToMany(BlogTag::class, 'blog_tag', 'blogId', 'tagId');
     }
+    public function affiliates(): BelongsToMany
+    {
+        return $this->belongsToMany(BlogAffiliate::class, 'blog_affiliate', 'blogId', 'affiliateId')->orderBy('blog_affiliates.id');
+    }
+
+    /**
+     * Affiliates shown on this blog: the ones assigned to it + every affiliate
+     * applied to all blogs (no duplicates).
+     */
+    public function allAffiliates()
+    {
+        return $this->affiliates
+            ->concat(BlogAffiliate::appliedToAllCached())
+            ->unique('id')
+            ->values();
+    }
+
     public function properties(): BelongsToMany
     {
         return $this->belongsToMany(\App\Models\Property\Property::class, 'blog_property', 'blogId', 'propertyId')
@@ -98,6 +115,19 @@ class Blog extends BaseModel
      |-------------------------------------------------------------------------
      */
 
+    public function scopeListed($query)
+    {
+        return $query->where(function ($visibility) {
+            $visibility->where('blogs.visibility', true)
+                ->orWhereNull('blogs.visibility');
+        });
+    }
+
+    public function scopePubliclyListed($query)
+    {
+        return $query->where('blogs.isActive', true)->listed();
+    }
+
     public function scopeFilter($query, $request)
     {
         return $query->where(function ($query) use ($request) {
@@ -125,6 +155,12 @@ class Blog extends BaseModel
 
             if ($request->has('isActive') && $request->isActive !== null && $request->isActive !== '') {
                 $query->where('isActive', $request->isActive);
+            }
+
+            if ($request->has('visibility') && $request->visibility !== null && $request->visibility !== '') {
+                $request->boolean('visibility')
+                    ? $query->listed()
+                    : $query->where('visibility', false);
             }
 
             $this->applyDateRangeFilter($query, $request, 'publishedAt');

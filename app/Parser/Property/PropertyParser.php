@@ -23,10 +23,9 @@ class PropertyParser extends BaseParser
             return null;
         }
 
-        $cover = $data->photos->first();
-
         return [
             'id' => $data->id,
+            'guestyId' => $data->guestyId,
             'nickname' => $data->nickname,
             'floorplanImage' => $data->floorplanImageUrl(),
             'isPopular' => $data->isPopular,
@@ -48,6 +47,8 @@ class PropertyParser extends BaseParser
                     'id' => $address->id,
                     'type' => PropertyAddressType::idName($address->typeId),
                     'address' => $address->address,
+                    'areaId' => $address->areaId,
+                    'area' => optional($address->area)->only('id', 'name'),
                     'buildingName' => $address->buildingName,
                     'latitude' => $address->latitude,
                     'longitude' => $address->longitude,
@@ -97,6 +98,12 @@ class PropertyParser extends BaseParser
                 'monthlyDiscount' => $data->pricing->monthlyDiscount,
                 'markupPercent' => $data->pricing->markupPercent,
             ] : null,
+            'whyYoullLoveThis' => collect($data->whyYoullLoveThis ?? [])->map(function ($item) {
+                return [
+                    'title' => $item['title'] ?? null,
+                    'value' => $item['value'] ?? null,
+                ];
+            })->values(),
             'descriptions' => $data->descriptions->map(function ($description) {
                 return [
                     'id' => $description->id,
@@ -123,6 +130,7 @@ class PropertyParser extends BaseParser
                 return [
                     'id' => $amenity->id,
                     'name' => $amenity->name,
+                    'icon' => $amenity->iconUrl(),
                 ];
             }),
             'tags' => $data->tags->map(function ($tag) {
@@ -134,7 +142,17 @@ class PropertyParser extends BaseParser
             'seo' => SeoParser::first($data->seo),
             'acf' => AcfParser::forContent($data->acf),
             'createdAt' => optional($data->createdAt)->format('d/m/Y H:i'),
-            'coverPhoto' => $cover ? $cover->pathUrl() : null,
+            'coverPhoto' => $data->coverPhotoUrl(),
+            'features' => $data->features->map(function ($feature) {
+                return [
+                    'id' => $feature->id,
+                    'name' => $feature->name,
+                    'icon' => $feature->iconUrl(),
+                    'value' => $feature->pivot->value,
+                ];
+            })->values(),
+            'bedrooms' => $data->featureValue('Bedroom'),
+            'bathrooms' => $data->featureValue('Bathroom'),
 
         ];
     }
@@ -145,11 +163,12 @@ class PropertyParser extends BaseParser
             return null;
         }
 
-        $cover = $data->photos->first();
 
         return [
             'id' => $data->id,
+            'guestyId' => $data->guestyId,
             'nickname' => $data->nickname,
+            'occupancy' => $data->occupancy,
             'floorplanImage' => $data->floorplanImageUrl(),
             'isPopular' => $data->isPopular,
             'isNewVilla' => $data->sourceCreatedAt
@@ -161,15 +180,36 @@ class PropertyParser extends BaseParser
                     'name' => $tag->name,
                 ];
             }),
+            'amenities' => $data->amenities->map(function ($amenity) {
+                return [
+                    'id' => $amenity->id,
+                    'name' => $amenity->name,
+                    'icon' => $amenity->iconUrl(),
+
+                ];
+            }),
+            'rooms' => $data->rooms->map(function ($room) {
+                return [
+                    'id' => $room->id,
+                    'roomType' => optional($room->roomType)->only('id', 'name'),
+                    'label' => $room->label,
+                    'bedType' => optional($room->bedType)->only('id', 'name'),
+                    'bedCount' => $room->bedCount,
+                    'order' => $room->order,
+                ];
+            }),
             'type' => optional($data->type)->only('id', 'name'),
             'unitType' => PropertyUnitType::idName($data->unitTypeId),
-            'occupancy' => $data->occupancy,
             'status' => PropertyStatus::idName($data->statusId),
             'cleaningStatus' => PropertyCleaningStatus::idName($data->cleaningStatusId),
             'sourceType' => optional($data->sourceType)->only('id', 'name'),
-            'coverPhoto' => $cover ? $cover->pathUrl() : null,
+            'coverPhoto' => $data->coverPhotoUrl(),
             'address' => optional($data->addresses->first())->address,
+            'area' => optional($data->addresses->first()?->area)->only('id', 'name'),
             'seo' => SeoParser::first($data->seo),
+            'bedrooms' => $data->featureValue('Bedroom'),
+            'bathrooms' => $data->featureValue('Bathroom'),
+
         ];
     }
 }

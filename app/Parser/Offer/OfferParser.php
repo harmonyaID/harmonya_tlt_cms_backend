@@ -36,11 +36,13 @@ class OfferParser extends BaseParser
                 'id',
                 'name'
             ),
+            'categories' => $data->categories->map(fn ($category) => ['id' => $category->id, 'name' => $category->name])->values(),
             'title' => $data->title,
             'slug' => $data->slug,
             'thumbnail' => $data->thumbnailUrl(),
             'excerpt' => $data->excerpt,
             'content' => $data->content,
+            'additionalContent' => $data->additionalContent,
             'properties' => $properties,
             'tags' => $tags,
             'startDate' => optional($data->startDate)
@@ -70,11 +72,13 @@ class OfferParser extends BaseParser
                 'id',
                 'name'
             ),
+            'categories' => $data->categories->map(fn ($category) => ['id' => $category->id, 'name' => $category->name])->values(),
             'title' => $data->title,
             'slug' => $data->slug,
             'thumbnail' => $data->thumbnailUrl(),
             'excerpt' => $data->excerpt,
             'propertyCount' => $data->properties->count(),
+            'tags' => $data->tags->map(fn ($tag) => ['id' => $tag->id, 'name' => $tag->name])->values(),
             'startDate' => optional($data->startDate)
                 ->format('d/m/Y'),
             'endDate' => optional($data->endDate)

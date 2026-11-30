@@ -15,6 +15,18 @@ class OfferRequest extends FormRequest
         return true;
     }
 
+    /** tagIds / categoryIds may come from form-data as text: "1,2" -> [1, 2]. */
+    protected function prepareForValidation()
+    {
+        foreach (['tagIds', 'categoryIds'] as $field) {
+            $value = $this->input($field);
+
+            if (is_string($value) && trim($value) !== '') {
+                $this->merge([$field => array_values(array_filter(array_map('trim', explode(',', $value)), 'strlen'))]);
+            }
+        }
+    }
+
     public function rules()
     {
         $offerId = $this->route('id');
@@ -32,6 +44,7 @@ class OfferRequest extends FormRequest
             ],
             'excerpt' => 'nullable|string',
             'content' => 'nullable|string',
+            'additionalContent' => 'nullable|string',
             'startDate' => 'nullable|date',
             'endDate' => 'nullable|date|after_or_equal:startDate',
             'publishedAt' => 'nullable|date',
@@ -44,6 +57,8 @@ class OfferRequest extends FormRequest
             'propertyIds' => 'nullable|array',
             'propertyIds.*' => 'integer|exists:properties,id',
 
+            'categoryIds' => 'nullable|array',
+            'categoryIds.*' => 'integer|exists:offer_categories,id',
             'tagIds' => 'nullable|array',
             'tagIds.*' => 'integer|exists:offer_tags,id',
 

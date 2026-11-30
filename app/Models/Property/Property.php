@@ -7,6 +7,7 @@ use App\Models\SEO\ContentSeo;
 use App\Models\Setting\SettingAmenity;
 use App\Models\Setting\SettingPropertyFeature;
 use App\Models\Traits\HasDateRangeFilter;
+use App\Models\Traits\HasFeatureValue;
 use App\Models\Traits\HasMultiValueFilter;
 use App\Models\Traits\HasSeoSlugScope;
 use App\Parser\Property\PropertyParser;
@@ -21,6 +22,7 @@ class Property extends BaseModel
 {
     use SoftDeletes;
     use HasDateRangeFilter;
+    use HasFeatureValue;
     use HasMultiValueFilter;
     use HasSeoSlugScope;
 
@@ -44,12 +46,31 @@ class Property extends BaseModel
         'sourceTypeId' => 'integer',
         'guestyImportedAt' => 'datetime',
         'isPopular' => 'boolean',
+        'whyYoullLoveThis' => 'array',
         self::CREATED_AT => 'datetime',
         self::UPDATED_AT => 'datetime',
         self::DELETED_AT => 'datetime',
     ];
 
     public $parserClass = PropertyParser::class;
+
+    /** Relations used by PropertyParser::brief(). */
+    public const BRIEF_RELATIONS = [
+        'type', 'sourceType', 'photos', 'variants.photos', 'addresses', 'seo', 'features',
+        'tags', 'amenities', 'rooms.roomType', 'rooms.bedType',
+    ];
+
+    /** Relations used by PropertyParser::first(). */
+    public const DETAIL_RELATIONS = [
+        'type', 'sourceType', 'addresses', 'guestInfo', 'rooms.roomType', 'rooms.bedType',
+        'availability', 'pricing', 'descriptions', 'photos', 'variants.photos', 'amenities',
+        'tags', 'seo', 'acf', 'features',
+    ];
+
+    public function variants(): HasMany
+    {
+        return $this->hasMany(PropertyVariant::class, 'parentPropertyId');
+    }
 
     public function type(): BelongsTo
     {
@@ -130,6 +151,21 @@ class Property extends BaseModel
         return $this->morphMany(\App\Models\Acf\ContentAcf::class, 'contentable', 'contentableType', 'contentableId');
     }
 
+    public function coverPhotoUrl(): ?string
+    {
+        if ($own = $this->photos->first()) {
+            return $own->pathUrl();
+        }
+
+        foreach ($this->variants as $variant) {
+            if ($photo = $variant->photos->first()) {
+                return $photo->pathUrl();
+            }
+        }
+
+        return null;
+    }
+    
     public function floorplanImageUrl(): ?string
     {
         if (!$this->floorplanImage) {
@@ -138,6 +174,7 @@ class Property extends BaseModel
 
         return asset('storage/' . PathConstant::IMAGES_PROPERTY_FLOORPLAN . $this->floorplanImage);
     }
+
     public function scopeFilter($query, $request)
     {
         return $query->where(function ($query) use ($request) {
@@ -168,10 +205,27 @@ class Property extends BaseModel
                 $query->whereIn('sourceTypeId', $this->toValueArray($request->sourceTypeIds));
             }
 
-            // "Area" = free-text search against the property's address (e.g. "Jungutbatu")
+            if ($request->has('guestyId') && $request->guestyId) {
+                $query->where('guestyId', trim((string) $request->guestyId));
+            }
+
+            if ($request->has('guestyIds') && $request->guestyIds) {
+                $query->whereIn('guestyId', $this->toValueArray($request->guestyIds));
+            }
+
+            if ($request->has('areaIds') && $request->areaIds) {
+                $query->whereHas('addresses', function ($address) use ($request) {
+                    $address->whereIn('areaId', $this->toValueArray($request->areaIds));
+                });
+            }
+
+            // "Area" = text search on the area name or the address (e.g. "Jungutbatu")
             if ($request->has('area') && strlen($request->area) > 1) {
                 $query->whereHas('addresses', function ($address) use ($request) {
-                    $address->where('address', 'LIKE', "%$request->area%");
+                    $address->where(function ($area) use ($request) {
+                        $area->whereHas('area', fn ($q) => $q->where('name', 'LIKE', "%$request->area%"))
+                            ->orWhere('address', 'LIKE', "%$request->area%");
+                    });
                 });
             }
 
@@ -192,5 +246,15 @@ class Property extends BaseModel
 
             $this->applyDateRangeFilter($query, $request);
         })->orderBy('id', 'DESC');
+    }
+
+    public function visitors()
+    {
+        return $this->morphMany(\App\Models\Visitor\ContentVisitor::class, 'contentable', 'contentableType', 'contentableId');
+    }
+
+    public function uniqueVisitorCount(): int
+    {
+        return $this->visitors()->count();
     }
 }

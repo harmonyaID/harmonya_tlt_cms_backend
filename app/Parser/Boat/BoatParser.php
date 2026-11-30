@@ -31,10 +31,17 @@ class BoatParser extends BaseParser
             'boatComponentType' => self::boatComponentType($data),
 
             'description' => $data->description,
+            'additionalContent' => $data->additionalContent,
 
             'promoPhotos' => self::promoPhotos($data),
 
             'priceFiles' => self::priceFiles($data),
+
+            'featuredImage' => $data->featuredImage
+                ? Storage::disk('public')->url(
+                    PathConstant::IMAGES_BOAT_FEATURED . $data->featuredImage
+                )
+                : null,
 
             'mapImage' => $data->mapImage
                 ? Storage::disk('public')->url(
@@ -68,10 +75,10 @@ class BoatParser extends BaseParser
         return [
             'id' => $data->id,
             'name' => $data->name,
-
             'promoLabel' => $data->promoLabel,
             'promoLabelUrl' => $data->promoLabelUrl,
-
+            'description' => $data->description,
+            'additionalContent' => $data->additionalContent,
             'discountLabel' => $data->discountLabel,
             'discountLabelUrl' => $data->discountLabelUrl,
 
@@ -85,6 +92,12 @@ class BoatParser extends BaseParser
 
             'priceFiles' => self::priceFiles($data),
 
+            'featuredImage' => $data->featuredImage
+                ? Storage::disk('public')->url(
+                    PathConstant::IMAGES_BOAT_FEATURED . $data->featuredImage
+                )
+                : null,
+
             'mapImage' => $data->mapImage
                 ? Storage::disk('public')->url(
                     PathConstant::IMAGES_BOAT_MAPS . $data->mapImage
@@ -96,6 +109,8 @@ class BoatParser extends BaseParser
             'locale' => $data->locale,
 
             'isActive' => $data->isActive,
+
+            'seo' => SeoParser::first($data->seo),
 
             'createdAt' => optional($data->createdAt)
                 ->format('d/m/Y H:i'),

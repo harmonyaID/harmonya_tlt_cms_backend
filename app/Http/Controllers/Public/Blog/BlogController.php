@@ -12,15 +12,15 @@ class BlogController extends Controller
 {
     public function get(Request $request)
     {
-        $request->merge(['isActive' => true]);
+        $request->merge(['isActive' => true, 'visibility' => true]);
 
-        $blogs = Blog::filter($request)->with(['category', 'tags', 'categories', 'properties'])->orderBy('publishedAt', 'desc')->getOrPaginate($request);
+        $blogs = Blog::filter($request)->with(['category', 'tags', 'categories', 'properties', 'affiliates'])->reorder('publishedAt', 'desc')->getOrPaginate($request);
         return success(BlogParser::briefs($blogs), pagination: pagination($blogs));
     }
 
     public function detail($idOrSlug, Request $request)
     {
-        $blog = Blog::where('isActive', true)->bySlugOrId($idOrSlug)->with(['category', 'tags', 'properties', 'properties', 'seo', 'acf'])->first();
+        $blog = Blog::where('isActive', true)->bySlugOrId($idOrSlug)->with(['category', 'tags', 'categories', 'properties', 'affiliates', 'seo', 'acf'])->first();
         if (!$blog) {
             errBlogGet();
         }

@@ -67,11 +67,12 @@ class BlogController extends Controller
             ->with(
                 'categories',
                 'tags',
+                'affiliates',
                 'properties',
                 'seo',
                 'acf'
             )
-            ->orderBy('publishedAt', 'desc')
+            ->reorder('publishedAt', 'desc')
             ->getOrPaginate($request);
 
         return success(
@@ -85,6 +86,7 @@ class BlogController extends Controller
         $blog = Blog::with(
             'categories',
             'tags',
+            'affiliates',
             'properties',
             'seo',
             'acf'

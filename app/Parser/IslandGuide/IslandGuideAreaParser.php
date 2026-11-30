@@ -16,6 +16,7 @@ class IslandGuideAreaParser extends BaseParser
             'type' => optional($data->type)->only('id', 'name'),
             'name' => $data->name,
             'description' => $data->description,
+            'additionalContent' => $data->additionalContent,
             'featuredImage' => $data->featuredImageUrl(),
             'banner' => $data->bannerUrl(),
             'seo' => SeoParser::first($data->seo),
@@ -32,8 +33,10 @@ class IslandGuideAreaParser extends BaseParser
             'type' => optional($data->type)->only('id', 'name'),
             'name' => $data->name,
             'description' => $data->description,
+            'additionalContent' => $data->additionalContent,
             'featuredImage' => $data->featuredImageUrl(),
             'banner' => $data->bannerUrl(),
+            'seo' => SeoParser::first($data->seo),
         ];
     }
 }

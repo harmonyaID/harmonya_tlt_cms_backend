@@ -5,11 +5,14 @@ namespace App\Algorithms\Property;
 use App\Http\Requests\ChangeMailStatusRequest;
 use App\Mail\Property\PropertyInquiryFormMail;
 use App\Models\Property\PropertyInquiryForm;
+use App\Services\Constant\Notification\NotificationType;
+use App\Services\Notification\NotificationMailer;
+use App\Services\Notification\NotificationService;
 use App\Services\Constant\Activity\ActivityAction;
 use App\Services\Constant\Activity\ActivityType;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 
 class PropertyInquiryFormAlgo
 {
@@ -29,7 +32,15 @@ class PropertyInquiryFormAlgo
 
             DB::transaction(function () use ($request) {
 
-                $this->inquiryForm = PropertyInquiryForm::create($request->all());
+                $data = $request->all();
+
+                // "For 4 Nights Stay": taken from the dates when the website does not send it
+                if (empty($data['nights']) && !empty($data['checkInDate']) && !empty($data['checkOutDate'])) {
+                    $nights = Carbon::parse($data['checkInDate'])->diffInDays(Carbon::parse($data['checkOutDate']));
+                    $data['nights'] = $nights > 0 ? (int) $nights : null;
+                }
+
+                $this->inquiryForm = PropertyInquiryForm::create($data);
                 if (!$this->inquiryForm) {
                     errPropertyInquiryFormSave();
                 }
@@ -41,14 +52,15 @@ class PropertyInquiryFormAlgo
                     ->log("New property inquiry submitted. Name: " . $this->inquiryForm->name);
             });
 
-            if (config('mail.notification_to')) {
-                try {
-                    Mail::to(config('mail.notification_to'))
-                        ->queue(new PropertyInquiryFormMail($this->inquiryForm));
-                } catch (\Throwable $e) {
-                    logger()->error('Failed to send PropertyInquiryFormMail: ' . $e->getMessage());
-                }
-            }
+            // Email notification to admin (MAIL_NOTIFICATION_TO)
+            app(NotificationMailer::class)->toAdmin(new PropertyInquiryFormMail($this->inquiryForm));
+
+            app(NotificationService::class)->notifyStaff(
+                NotificationType::PROPERTY_INQUIRY,
+                'New property inquiry',
+                'From ' . $this->inquiryForm->name,
+                $this->inquiryForm
+            );
 
             return success(
                 $this->inquiryForm->fresh()->load('property', 'sourceType'),

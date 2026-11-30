@@ -3,7 +3,6 @@
 namespace App\Models\IslandGuide;
 
 use App\Models\BaseModel;
-use App\Models\Page\Page;
 use App\Models\SEO\ContentSeo;
 use App\Models\Traits\HasDateRangeFilter;
 use App\Models\Traits\HasMultiValueFilter;
@@ -34,7 +33,6 @@ class IslandGuide extends BaseModel
         'catalogs' => 'array',
         'isActive' => 'boolean',
         'showInquiry' => 'boolean',
-        'isPage' => 'boolean',
         self::CREATED_AT => 'datetime',
         self::UPDATED_AT => 'datetime',
         self::DELETED_AT => 'datetime',
@@ -73,11 +71,6 @@ class IslandGuide extends BaseModel
         return $this->hasMany(IslandGuidePhoto::class, 'islandGuideId')->orderBy('order');
     }
 
-    public function page()
-    {
-        return $this->belongsTo(Page::class, 'pageReference');
-    }
-
     /*
      |--------------------------------------------------------------------------
      | Scopes
@@ -86,7 +79,7 @@ class IslandGuide extends BaseModel
 
     public function scopeFilter($query, $request)
     {
-        return $query->where(function ($query) use ($request) {
+        $query->where(function ($query) use ($request) {
 
             if ($request->has('search') && strlen($request->search) > 1) {
                 $query->where(function ($q) use ($request) {
@@ -111,7 +104,11 @@ class IslandGuide extends BaseModel
                 $query->where('locale', $request->locale);
             }
             $this->applyDateRangeFilter($query, $request);
-        })->orderBy('id', 'DESC');
+        });
+
+        return $request->boolean('isRandom')
+            ? $query->inRandomOrder()
+            : $query->orderBy('id', 'DESC');
     }
 
     /*

@@ -58,6 +58,11 @@ class Offer extends BaseModel
         return $this->belongsTo(OfferCategory::class, 'categoryId');
     }
 
+    public function categories(): BelongsToMany
+    {
+        return $this->belongsToMany(OfferCategory::class, 'offer_category', 'offerId', 'categoryId');
+    }
+
     public function tags(): BelongsToMany
     {
         return $this->belongsToMany(OfferTag::class, 'offer_tag', 'offerId', 'tagId');
@@ -79,6 +84,23 @@ class Offer extends BaseModel
      |-------------------------------------------------------------------------
      */
 
+    /**
+     * Offers whose date range includes today: from the start of startDate's day
+     * until the end of endDate's day. An empty date means no limit on that side.
+     */
+    public function scopeRunning($query)
+    {
+        return $query
+            ->where(function ($start) {
+                $start->whereNull('startDate')
+                    ->orWhere('startDate', '<=', now()->endOfDay());
+            })
+            ->where(function ($end) {
+                $end->whereNull('endDate')
+                    ->orWhere('endDate', '>=', now()->startOfDay());
+            });
+    }
+
     public function scopeFilter($query, $request)
     {
         return $query->where(function ($query) use ($request) {
@@ -97,7 +119,9 @@ class Offer extends BaseModel
             }
 
             if ($request->has('categoryIds') && $request->categoryIds) {
-                $query->whereIn('categoryId', $this->toValueArray($request->categoryIds));
+                $query->whereHas('categories', function ($category) use ($request) {
+                    $category->whereIn('offer_categories.id', $this->toValueArray($request->categoryIds));
+                });
             }
 
             if ($request->has('tagIds') && $request->tagIds) {

@@ -7,7 +7,6 @@ use Logia\Core\Parser\BaseParser;
 
 class MediaPartnerParser extends BaseParser
 {
-
     /**
      * @param $data
      *
@@ -22,12 +21,16 @@ class MediaPartnerParser extends BaseParser
         return [
             'id' => $data->id,
             'name' => $data->name,
+            'title' => $data->title,
+            'date' => optional($data->date)->format('d/m/Y'),
             'description' => $data->description,
+            'additionalContent' => $data->additionalContent,
             'featuredImage' => $data->featuredImageUrl(),
             'logo' => $data->logoUrl(),
             'url' => $data->url,
             'type' => MediaPartnerType::idName($data->typeId),
             'isPublish' => $data->isPublish,
+            'isPublishHomepage' => $data->isPublishHomepage,
             'createdAt' => optional($data->createdAt)->format('d/m/Y H:i'),
         ];
     }
@@ -46,11 +49,15 @@ class MediaPartnerParser extends BaseParser
         return [
             'id' => $data->id,
             'name' => $data->name,
+            'title' => $data->title,
+            'date' => optional($data->date)->format('d/m/Y'),
             'description' => $data->description,
+            'additionalContent' => $data->additionalContent,
             'featuredImage' => $data->featuredImageUrl(),
             'logo' => $data->logoUrl(),
             'url' => $data->url,
             'isPublish' => $data->isPublish,
+            'isPublishHomepage' => $data->isPublishHomepage,
             'type' => MediaPartnerType::idName($data->typeId),
         ];
     }

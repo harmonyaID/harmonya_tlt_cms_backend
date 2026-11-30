@@ -49,7 +49,11 @@ class PathConstant
     const IMAGES_PROPERTY_FLOORPLAN = 'images/property-listings/floorplans/';
 
     const IMAGES_BLOG = 'images/blogs/';
+    const IMAGES_BLOG_AFFILIATE = 'images/blogs/affiliates/';
     const IMAGES_OFFER = 'images/offers/';
+    const IMAGES_AMENITY = 'images/amenities/';
+    const IMAGES_AMENITY_CATEGORY = 'images/amenity-categories/';
+    const IMAGES_PROPERTY_FEATURE = 'images/property-features/';
     const IMAGES_LEMBONGAN_AREA = 'images/lembongan-areas/';
     const IMAGES_PAGE = 'images/pages/';
     const IMAGES_HOMEPAGE = 'images/homepages/';
@@ -64,6 +68,7 @@ class PathConstant
     const IMAGES_BOAT = 'images/boats/';
     const IMAGES_BOAT_PROMO = 'images/boats/promos/';
     const IMAGES_BOAT_MAPS = 'images/boats/maps/';
+    const IMAGES_BOAT_FEATURED = 'images/boats/featured/';
 
     const IMAGES_EXPERIENCE = 'images/experiences/';
     const IMAGES_EXPERIENCE_TYPE = 'images/experience-types/';
@@ -137,6 +142,11 @@ class PathConstant
         return storage_path(self::STORAGE_PUBLIC_BASE . self::IMAGES_BOAT_MAPS);
     }
 
+    public static function IMAGES_BOAT_FEATURED_STORAGE_PUBLIC_PATH()
+    {
+        return storage_path(self::STORAGE_PUBLIC_BASE . self::IMAGES_BOAT_FEATURED);
+    }
+
     public static function FILES_BOAT_STORAGE_PUBLIC_PATH()
     {
         return storage_path(self::STORAGE_PUBLIC_BASE . self::FILES_BOAT);
@@ -145,6 +155,26 @@ class PathConstant
     public static function IMAGES_BLOG_STORAGE_PUBLIC_PATH()
     {
         return storage_path(self::STORAGE_PUBLIC_BASE . self::IMAGES_BLOG);
+    }
+
+    public static function IMAGES_BLOG_AFFILIATE_STORAGE_PUBLIC_PATH()
+    {
+        return storage_path(self::STORAGE_PUBLIC_BASE . self::IMAGES_BLOG_AFFILIATE);
+    }
+
+    public static function IMAGES_AMENITY_STORAGE_PUBLIC_PATH()
+    {
+        return storage_path(self::STORAGE_PUBLIC_BASE . self::IMAGES_AMENITY);
+    }
+
+    public static function IMAGES_AMENITY_CATEGORY_STORAGE_PUBLIC_PATH()
+    {
+        return storage_path(self::STORAGE_PUBLIC_BASE . self::IMAGES_AMENITY_CATEGORY);
+    }
+
+    public static function IMAGES_PROPERTY_FEATURE_STORAGE_PUBLIC_PATH()
+    {
+        return storage_path(self::STORAGE_PUBLIC_BASE . self::IMAGES_PROPERTY_FEATURE);
     }
 
     public static function IMAGES_OFFER_STORAGE_PUBLIC_PATH()

@@ -16,6 +16,7 @@ use App\Services\Constant\Activity\ActivityType;
 use App\Services\Constant\Storage\PathConstant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Services\Constant\Property\PropertyStatus;
 
 class PropertyAlgo
 {
@@ -23,6 +24,7 @@ class PropertyAlgo
         'addresses',
         'guestInfo',
         'rooms',
+        'deleteRoomIds',
         'availability',
         'pricing',
         'descriptions',
@@ -50,6 +52,8 @@ class PropertyAlgo
         try {
             DB::transaction(function () use ($request) {
                 $data = $request->except($this->nestedKeys);
+
+                $data['statusId'] = $data['statusId'] ?? PropertyStatus::ACTIVE_ID;
 
                 if ($request->hasFile('floorplanImage')) {
                     $data['floorplanImage'] = $this->uploadFloorplanImage($request);
@@ -84,6 +88,7 @@ class PropertyAlgo
         try {
             DB::transaction(function () use ($request) {
                 $data = $request->except($this->nestedKeys);
+                $data['statusId'] = $data['statusId'] ?? PropertyStatus::ACTIVE_ID;
 
                 if ($request->hasFile('floorplanImage')) {
                     $this->deleteFloorplanImage();
@@ -232,10 +237,17 @@ class PropertyAlgo
             );
         }
 
-        if ($request->has('rooms') && is_array($request->rooms)) {
+        // Rooms removed one by one (form-data cannot send an empty "rooms" array);
+        // only rooms of this property are deleted.
+        if ($request->filled('deleteRoomIds')) {
+            $this->property->rooms()->reorder()->whereIn('id', (array) $request->deleteRoomIds)->delete();
+        }
+
+        // "rooms" replaces every room; sent empty it removes them all.
+        if ($request->has('rooms')) {
             $this->property->rooms()->delete();
 
-            foreach ($request->rooms as $room) {
+            foreach ((array) ($request->rooms ?: []) as $room) {
                 PropertyRoom::create([
                     'propertyId' => $this->property->id,
                 ] + $room);
