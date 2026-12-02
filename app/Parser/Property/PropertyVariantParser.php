@@ -28,6 +28,7 @@ class PropertyVariantParser extends BaseParser
         return [
             'id' => $data->id,
             'guestyId' => $data->guestyId,
+            'guestyImportedAt' => optional($data->guestyImportedAt)->toIso8601String(),
             'parentPropertyId' => $data->parentPropertyId,
             'parentProperty' => $data->relationLoaded('parent') ? optional($data->parent)->only('id', 'nickname') : null,
             'nickname' => $data->nickname,
@@ -172,6 +173,7 @@ class PropertyVariantParser extends BaseParser
         return [
             'id' => $data->id,
             'guestyId' => $data->guestyId,
+            'guestyImportedAt' => optional($data->guestyImportedAt)->toIso8601String(),
             'parentPropertyId' => $data->parentPropertyId,
             'parentProperty' => $data->relationLoaded('parent') ? optional($data->parent)->only('id', 'nickname') : null,
             'nickname' => $data->nickname,

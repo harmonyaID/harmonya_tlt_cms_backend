@@ -14,6 +14,7 @@ use App\Http\Controllers\Web\Admin\Property\PropertyTagController;
 use App\Http\Controllers\Web\Admin\Property\PropertyAreaController;
 use App\Http\Controllers\Web\Admin\Property\PropertyTypeController;
 use App\Http\Controllers\Web\Admin\Property\PropertyVariantController;
+use App\Http\Controllers\Web\Admin\Property\PropertyVariantGuestySyncController;
 use App\Http\Controllers\Web\Admin\Property\PropertyVariantPhotoController;
 use App\Http\Controllers\Web\Admin\Property\PropertyVariantRelatedController;
 use App\Http\Controllers\Web\Admin\Property\PropertyVariantReviewController;
@@ -210,6 +211,11 @@ Route::prefix("property-variants")
 
         Route::get('', [PropertyVariantController::class, 'get']);
         Route::post('', [PropertyVariantController::class, 'create']);
+
+        // Sync data dari Guesty (harus di atas route '{id}')
+        Route::post('sync-guesty', [PropertyVariantGuestySyncController::class, 'syncAll']);
+        Route::get('sync-guesty/status', [PropertyVariantGuestySyncController::class, 'status']);
+        Route::post('{id}/sync-guesty', [PropertyVariantGuestySyncController::class, 'sync']);
 
         Route::post('{propertyVariantId}/photos', [PropertyVariantPhotoController::class, 'upload']);
         Route::delete('{propertyVariantId}/photos/{photoId}', [PropertyVariantPhotoController::class, 'delete']);

@@ -3,6 +3,7 @@
 namespace App\Parser\Experience;
 
 use App\Parser\Blog\BlogParser;
+use App\Parser\Property\PropertyParser;
 use App\Parser\Seo\SeoParser;
 use Logia\Core\Parser\BaseParser;
 
@@ -45,28 +46,13 @@ class ExperienceAreaParser extends BaseParser
             $data->blogIds,
 
             'experienceSection1' =>
-            $data->getExperienceSection1Data()
-                ->map(fn($item) => [
-                    'id' => $item->id,
-                    'name' => $item->name,
-                ])
-                ->values(),
+            self::experiences($data, $data->getExperienceSection1Data()),
 
             'experienceSection2' =>
-            $data->getExperienceSection2Data()
-                ->map(fn($item) => [
-                    'id' => $item->id,
-                    'name' => $item->name,
-                ])
-                ->values(),
+            self::experiences($data, $data->getExperienceSection2Data()),
 
             'properties' =>
-            $data->getPropertyData()
-                ->map(fn($item) => [
-                    'id' => $item->id,
-                    'nickname' => $item->nickname,
-                ])
-                ->values(),
+            self::properties($data),
 
             'blogs' =>
             BlogParser::briefs(
@@ -138,5 +124,48 @@ class ExperienceAreaParser extends BaseParser
             'seo' =>
             SeoParser::first($data->seo),
         ];
+    }
+
+    /**
+     * Admin: {id, name}. Public detail ($withCardData): plus the data of an experience card.
+     */
+    private static function experiences($area, $experiences)
+    {
+        return $experiences
+            ->map(function ($item) use ($area) {
+                $row = ['id' => $item->id, 'name' => $item->name];
+
+                if ($area->withCardData) {
+                    $row += [
+                        'thumbnail' => $item->thumbnailUrl(),
+                        'excerpt' => $item->excerpt,
+                        'description' => $item->description,
+                        'tags' => $item->tags->map(fn($tag) => [
+                            'id' => $tag->id,
+                            'name' => $tag->name,
+                        ])->values(),
+                        'seo' => SeoParser::first($item->seo),
+                    ];
+                }
+
+                return $row;
+            })
+            ->values();
+    }
+
+    /**
+     * Admin: {id, nickname}. Public detail ($withCardData): the same brief used by the property list.
+     */
+    private static function properties($area)
+    {
+        $properties = $area->getPropertyData();
+
+        if ($area->withCardData) {
+            return PropertyParser::briefs($properties);
+        }
+
+        return $properties
+            ->map(fn($item) => ['id' => $item->id, 'nickname' => $item->nickname])
+            ->values();
     }
 }
