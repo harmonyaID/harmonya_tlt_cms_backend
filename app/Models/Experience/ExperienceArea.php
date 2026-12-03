@@ -8,6 +8,7 @@ use App\Models\Property\Property;
 use App\Models\SEO\ContentSeo;
 use App\Models\Traits\HasSeoSlugScope;
 use App\Parser\Experience\ExperienceAreaParser;
+use App\Services\Constant\Property\PropertyStatus;
 use App\Services\Constant\Storage\PathConstant;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -40,6 +41,13 @@ class ExperienceArea extends BaseModel
 
     public bool $onlyPublicBlogs = false;
 
+    /**
+     * Public detail: experiences & properties are returned with the data a card needs
+     * (thumbnail / description / tags, cover photo / area / amenities ...), and only
+     * properties that are active.
+     */
+    public bool $withCardData = false;
+
     public function type(): BelongsTo
     {
         return $this->belongsTo(ExperienceType::class, 'experienceTypeId');
@@ -50,7 +58,7 @@ class ExperienceArea extends BaseModel
         return Experience::whereIn(
             'id',
             $this->experienceSection1Ids ?? []
-        )->get();
+        )->when($this->withCardData, fn ($q) => $q->with('tags', 'seo'))->get();
     }
 
     public function getExperienceSection2Data()
@@ -58,7 +66,7 @@ class ExperienceArea extends BaseModel
         return Experience::whereIn(
             'id',
             $this->experienceSection2Ids ?? []
-        )->get();
+        )->when($this->withCardData, fn ($q) => $q->with('tags', 'seo'))->get();
     }
 
     public function getPropertyData()
@@ -66,7 +74,9 @@ class ExperienceArea extends BaseModel
         return Property::whereIn(
             'id',
             $this->propertyIds ?? []
-        )->get();
+        )->when($this->withCardData, fn ($q) => $q
+            ->where('statusId', PropertyStatus::ACTIVE_ID)
+            ->with(Property::BRIEF_RELATIONS))->get();
     }
 
     public function getBlogData()
@@ -91,7 +101,7 @@ class ExperienceArea extends BaseModel
 
     public function scopeFilter($query, $request)
     {
-        return $query->where(function ($query) use ($request) {
+        $query->where(function ($query) use ($request) {
 
             if ($request->has('search') && strlen($request->search) > 1) {
                 $query->where(
@@ -107,7 +117,12 @@ class ExperienceArea extends BaseModel
                     $request->experienceTypeId
                 );
             }
-        })->orderBy('id', 'ASC');
+        });
+
+        // isRandom = true: random order (no order by id)
+        return $request->boolean('isRandom')
+            ? $query->inRandomOrder()
+            : $query->orderBy('id', 'ASC');
     }
 
     public function featuredImageUrl()

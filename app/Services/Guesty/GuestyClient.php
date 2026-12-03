@@ -213,6 +213,16 @@ class GuestyClient
     }
 
     /**
+     * Fetch a single listing by its Guesty id.
+     *
+     * @throws \Exception
+     */
+    public function getListing(string $guestyId): array
+    {
+        return $this->get('/listings/' . $guestyId);
+    }
+
+    /**
      * Generic authenticated GET request to the Guesty Open API, with one retry on 401.
      *
      * @param string $path e.g. '/properties-api/amenities/supported'

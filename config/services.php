@@ -18,6 +18,8 @@ return [
         // jika diisi, FE wajib mengirim header X-Sitemap-Token yang sama saat request generate
         'token' => env('SITEMAP_TOKEN'),
         // jeda (detik) sebelum scan otomatis jalan, memberi waktu cache FE ter-revalidate
+        // path detail properti di FE, contoh: /stay/{slug}
+        'property_path' => env('SITEMAP_PROPERTY_PATH', '/stay'),
         'auto_delay' => (int)env('SITEMAP_AUTO_DELAY', 60),
     ],
 

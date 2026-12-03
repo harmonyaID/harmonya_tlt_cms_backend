@@ -39,6 +39,7 @@ class ExperienceAreaController extends Controller
         }
 
         $area->onlyPublicBlogs = true;
+        $area->withCardData = true;
 
         return success(
             ExperienceAreaParser::first($area)

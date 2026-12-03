@@ -36,6 +36,7 @@ class SitemapCrawler
         private int $maxPages = 300,
         private int $maxDepth = 6,
         private int $batchSize = 8,
+        private array $seedPaths = [],
     ) {
         $parts = parse_url(trim($baseUrl));
         if (empty($parts['host'])) {
@@ -55,6 +56,18 @@ class SitemapCrawler
 
         $queue = [[$start, 0]];
         $seen = [$start => true];
+
+        // URL tambahan (mis. dari database) untuk halaman yang tidak punya link di HTML.
+        // Tetap diverifikasi ke situs: yang tidak ada (404) / noindex tidak dimasukkan.
+        $seeds = [];
+        foreach ($this->seedPaths as $path) {
+            $seed = $this->resolve($path, $start);
+            if ($seed && !isset($seen[$seed])) {
+                $seen[$seed] = true;
+                $seeds[$seed] = true;
+                $queue[] = [$seed, 0];
+            }
+        }
         $found = [];
         $scanned = 0;
         $skipped = 0;
@@ -86,6 +99,12 @@ class SitemapCrawler
                 }
 
                 $xpath = new DOMXPath($dom);
+
+                // soft 404: FE membalas 200 untuk slug yang tidak ada, tapi tanpa <title>
+                if (isset($seeds[$url]) && trim((string)optional($xpath->query('//title')->item(0))->textContent) === '') {
+                    $skipped++;
+                    continue;
+                }
 
                 // link tetap diikuti walau halaman ini noindex, tapi halamannya tidak dimasukkan
                 if ($this->isNoindex($xpath)) {
