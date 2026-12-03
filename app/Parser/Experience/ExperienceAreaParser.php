@@ -31,7 +31,7 @@ class ExperienceAreaParser extends BaseParser
             'mapImage' => $data->mapImageUrl(),
             'banner' => $data->bannerUrl(),
 
-            'customInformations' => $data->customInformations,
+            'customInformations' => $data->customInformationsWithIconUrl(),
 
             'experienceSection1Ids' =>
             $data->experienceSection1Ids,
@@ -90,7 +90,7 @@ class ExperienceAreaParser extends BaseParser
             'mapImage' => $data->mapImageUrl(),
             'banner' => $data->bannerUrl(),
 
-            'customInformations' => $data->customInformations,
+            'customInformations' => $data->customInformationsWithIconUrl(),
 
             'experienceSection1' =>
             $data->getExperienceSection1Data()

@@ -125,6 +125,38 @@ class ExperienceArea extends BaseModel
             : $query->orderBy('id', 'ASC');
     }
 
+    /** Nama file icon yang tersimpan di customInformations. */
+    public function customInformationIcons(): array
+    {
+        return collect($this->customInformations ?? [])
+            ->flatMap(fn($group) => $group['customInformations'] ?? [])
+            ->pluck('icon')
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    /** customInformations dengan icon berupa URL. */
+    public function customInformationsWithIconUrl(): ?array
+    {
+        if ($this->customInformations === null) {
+            return null;
+        }
+
+        return collect($this->customInformations)->map(function ($group) {
+            $group['customInformations'] = collect($group['customInformations'] ?? [])->map(function ($item) {
+                $item['icon'] = !empty($item['icon'])
+                    ? Storage::disk('public')->url(PathConstant::IMAGES_EXPERIENCE_AREA . $item['icon'])
+                    : null;
+
+                return $item;
+            })->values()->all();
+
+            return $group;
+        })->values()->all();
+    }
+
     public function featuredImageUrl()
     {
         if (!$this->featuredImage) {
