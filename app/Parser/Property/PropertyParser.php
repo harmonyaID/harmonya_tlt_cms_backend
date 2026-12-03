@@ -205,7 +205,7 @@ class PropertyParser extends BaseParser
             'sourceType' => optional($data->sourceType)->only('id', 'name'),
             'coverPhoto' => $data->coverPhotoUrl(),
             'address' => optional($data->addresses->first())->address,
-            'area' => optional($data->addresses->first()?->area)->only('id', 'name'),
+            'area' => optional($data->cardArea())->only('id', 'name'),
             'seo' => SeoParser::first($data->seo),
             'bedrooms' => $data->featureValue('Bedroom'),
             'bathrooms' => $data->featureValue('Bathroom'),
