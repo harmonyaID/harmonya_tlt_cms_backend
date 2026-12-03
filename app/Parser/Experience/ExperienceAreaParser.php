@@ -137,6 +137,7 @@ class ExperienceAreaParser extends BaseParser
 
                 if ($area->withCardData) {
                     $row += [
+                        'type' => optional($item->type)->only('id', 'name'),
                         'thumbnail' => $item->thumbnailUrl(),
                         'excerpt' => $item->excerpt,
                         'description' => $item->description,
