@@ -6,6 +6,7 @@ use App\Models\BaseModel;
 use App\Models\SEO\ContentSeo;
 use App\Parser\Homepage\HomepageParser;
 use App\Services\Constant\Storage\PathConstant;
+use App\Services\Misc\StorageUrl;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -85,7 +86,9 @@ class Homepage extends BaseModel
 
     public function resolvedValue(): array
     {
-        return $this->resolveImages($this->value ?? []);
+        // resolveImages handles image keys; StorageUrl also fixes URLs
+        // embedded in rich-text HTML (e.g. <img src="https://dev...">).
+        return StorageUrl::rewrite($this->resolveImages($this->value ?? []));
     }
 
     public function imageUrl(?string $filename)
