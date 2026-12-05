@@ -5,6 +5,7 @@ namespace App\Parser\Page;
 use App\Parser\Acf\AcfParser;
 use App\Parser\Seo\SeoParser;
 use App\Services\Constant\Storage\PathConstant;
+use App\Services\Misc\StorageUrl;
 use Illuminate\Support\Facades\Storage;
 use Logia\Core\Parser\BaseParser;
 
@@ -25,7 +26,7 @@ class PageParser extends BaseParser
             'id' => $data->id,
             'title' => $data->title,
             'shortDescription' => $data->shortDescription,
-            'content' => $data->content,
+            'content' => StorageUrl::rewrite($data->content),
             'featuredImage' => self::featuredImageUrl($data),
             'locale' => $data->locale,
             'groupId' => $data->groupId,

@@ -56,7 +56,7 @@ class Property extends BaseModel
 
     /** Relations used by PropertyParser::brief(). */
     public const BRIEF_RELATIONS = [
-        'type', 'sourceType', 'photos', 'variants.photos', 'addresses', 'seo', 'features',
+        'type', 'sourceType', 'photos', 'variants.photos', 'variants.addresses', 'addresses', 'seo', 'features',
         'tags', 'amenities', 'rooms.roomType', 'rooms.bedType',
     ];
 
@@ -149,6 +149,13 @@ class Property extends BaseModel
     public function acf()
     {
         return $this->morphMany(\App\Models\Acf\ContentAcf::class, 'contentable', 'contentableType', 'contentableId');
+    }
+
+    /** Area of the property itself, or of the first variant that has one. */
+    public function cardArea(): ?PropertyArea
+    {
+        return $this->addresses->first(fn ($address) => $address->area)?->area
+            ?? $this->variants->flatMap->addresses->first(fn ($address) => $address->area)?->area;
     }
 
     public function coverPhotoUrl(): ?string

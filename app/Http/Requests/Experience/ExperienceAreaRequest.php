@@ -34,6 +34,8 @@ class ExperienceAreaRequest extends FormRequest
             'customInformations.*.customInformations.*.name' => 'required|string',
             'customInformations.*.customInformations.*.value' => 'required|string',
             'customInformations.*.customInformations.*.order' => 'nullable|integer',
+            // file baru, atau URL icon lama (hasil GET) agar dipertahankan
+            'customInformations.*.customInformations.*.icon' => ['nullable', $this->iconRule()],
 
             'experienceSection1Ids' => 'nullable|array',
             'experienceSection1Ids.*' => 'integer|exists:experiences,id',
@@ -47,5 +49,23 @@ class ExperienceAreaRequest extends FormRequest
             'blogIds' => 'nullable|array',
             'blogIds.*' => 'integer|exists:blogs,id',
         ];
+    }
+
+    private function iconRule(): \Closure
+    {
+        return function ($attribute, $value, $fail) {
+            if ($value instanceof \Illuminate\Http\UploadedFile) {
+                $validator = validator(['icon' => $value], ['icon' => 'file|mimes:jpg,jpeg,png,svg,webp|max:2048']);
+                if ($validator->fails()) {
+                    $fail($validator->errors()->first('icon'));
+                }
+
+                return;
+            }
+
+            if (!is_string($value)) {
+                $fail('The ' . $attribute . ' must be an image file or an icon URL.');
+            }
+        };
     }
 }

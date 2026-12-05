@@ -58,7 +58,7 @@ class ExperienceArea extends BaseModel
         return Experience::whereIn(
             'id',
             $this->experienceSection1Ids ?? []
-        )->when($this->withCardData, fn ($q) => $q->with('tags', 'seo'))->get();
+        )->when($this->withCardData, fn ($q) => $q->with('type', 'tags', 'seo'))->get();
     }
 
     public function getExperienceSection2Data()
@@ -66,7 +66,7 @@ class ExperienceArea extends BaseModel
         return Experience::whereIn(
             'id',
             $this->experienceSection2Ids ?? []
-        )->when($this->withCardData, fn ($q) => $q->with('tags', 'seo'))->get();
+        )->when($this->withCardData, fn ($q) => $q->with('type', 'tags', 'seo'))->get();
     }
 
     public function getPropertyData()
@@ -123,6 +123,38 @@ class ExperienceArea extends BaseModel
         return $request->boolean('isRandom')
             ? $query->inRandomOrder()
             : $query->orderBy('id', 'ASC');
+    }
+
+    /** Nama file icon yang tersimpan di customInformations. */
+    public function customInformationIcons(): array
+    {
+        return collect($this->customInformations ?? [])
+            ->flatMap(fn($group) => $group['customInformations'] ?? [])
+            ->pluck('icon')
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    /** customInformations dengan icon berupa URL. */
+    public function customInformationsWithIconUrl(): ?array
+    {
+        if ($this->customInformations === null) {
+            return null;
+        }
+
+        return collect($this->customInformations)->map(function ($group) {
+            $group['customInformations'] = collect($group['customInformations'] ?? [])->map(function ($item) {
+                $item['icon'] = !empty($item['icon'])
+                    ? Storage::disk('public')->url(PathConstant::IMAGES_EXPERIENCE_AREA . $item['icon'])
+                    : null;
+
+                return $item;
+            })->values()->all();
+
+            return $group;
+        })->values()->all();
     }
 
     public function featuredImageUrl()
