@@ -34,6 +34,7 @@ class ExperienceAreaAlgo
 
                 $this->experienceArea = ExperienceArea::create(
                     $request->except([
+                        'customInformations',
                         'featuredImage',
                         'mapImage',
                         'banner',
@@ -46,6 +47,8 @@ class ExperienceAreaAlgo
                 if (!$this->experienceArea) {
                     errExperienceAreaSave();
                 }
+
+                $this->saveCustomInformations($request);
 
                 if (
                     $request->hasFile('featuredImage') &&
@@ -112,6 +115,7 @@ class ExperienceAreaAlgo
 
                 $this->experienceArea->update(
                     $request->except([
+                        'customInformations',
                         'featuredImage',
                         'mapImage',
                         'banner',
@@ -120,6 +124,8 @@ class ExperienceAreaAlgo
                         'deleteBanner',
                     ])
                 );
+
+                $this->saveCustomInformations($request);
 
                 if ($request->boolean('deleteFeaturedImage')) {
                     $this->deleteImage(
@@ -240,6 +246,10 @@ class ExperienceAreaAlgo
                     $this->experienceArea->banner
                 );
 
+                foreach ($this->experienceArea->customInformationIcons() as $icon) {
+                    $this->deleteImage($icon);
+                }
+
                 if ($this->experienceArea->seo) {
                     $this->experienceArea->seo()->delete();
                 }
@@ -262,6 +272,45 @@ class ExperienceAreaAlgo
             return success();
         } catch (\Error $error) {
             exception($error);
+        }
+    }
+
+    /**
+     * Simpan customInformations beserta icon tiap item. icon: file = upload baru,
+     * URL lama = dipertahankan, kosong / tidak dikirim = tanpa icon.
+     */
+    protected function saveCustomInformations(Request $request): void
+    {
+        if (!$request->has('customInformations')) {
+            return;
+        }
+
+        $oldIcons = $this->experienceArea->customInformationIcons();
+        $groups = $request->input('customInformations');
+
+        if (is_array($groups)) {
+            foreach ($groups as $g => $group) {
+                foreach ($group['customInformations'] ?? [] as $i => $item) {
+                    $path = "customInformations.{$g}.customInformations.{$i}.icon";
+                    $file = $request->file($path);
+
+                    if ($file) {
+                        $icon = $this->uploadImage($file, 'icon');
+                    } else {
+                        $name = basename((string)parse_url((string)($item['icon'] ?? ''), PHP_URL_PATH));
+                        $icon = in_array($name, $oldIcons, true) ? $name : null;
+                    }
+
+                    $groups[$g]['customInformations'][$i]['icon'] = $icon;
+                }
+            }
+        }
+
+        $this->experienceArea->customInformations = $groups ?: null;
+        $this->experienceArea->save();
+
+        foreach (array_diff($oldIcons, $this->experienceArea->customInformationIcons()) as $unused) {
+            $this->deleteImage($unused);
         }
     }
 

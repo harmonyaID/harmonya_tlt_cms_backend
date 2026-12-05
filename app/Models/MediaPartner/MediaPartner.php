@@ -75,7 +75,14 @@ class MediaPartner extends BaseModel
                 );
             }
 
-        })->orderBy('id', 'DESC');
+        })->orderBy('id', $this->orderDirection($request));
+    }
+
+    private function orderDirection($request): string
+    {
+        $direction = strtoupper((string) $request->input('orderBy', 'DESC'));
+
+        return in_array($direction, ['ASC', 'DESC'], true) ? $direction : 'DESC';
     }
 
     /*
