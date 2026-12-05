@@ -6,6 +6,7 @@ use App\Http\Requests\Acf\AcfRule;
 use App\Http\Requests\Seo\SeoRequest;
 use App\Http\Requests\Seo\SeoRule;
 use App\Models\Blog\Blog;
+use App\Models\Blog\BlogAffiliate;
 use Illuminate\Validation\Rule;
 use Logia\Core\Validation\Support\FormRequest;
 
@@ -22,7 +23,22 @@ class BlogRequest extends FormRequest
         $value = $this->input('affiliateIds');
 
         if (is_string($value) && trim($value) !== '') {
-            $this->merge(['affiliateIds' => array_values(array_filter(array_map('trim', explode(',', $value)), 'strlen'))]);
+            $value = array_values(array_filter(array_map('trim', explode(',', $value)), 'strlen'));
+            $this->merge(['affiliateIds' => $value]);
+        }
+
+        // The blog detail returns assigned + "applied to all" affiliates, and the
+        // admin form sends them all back. Applied-to-all ones show on every blog
+        // anyway, so drop them instead of failing validation.
+        if (is_array($value) && $value) {
+            $appliedToAll = BlogAffiliate::appliedToAll()->pluck('id')->map(fn ($id) => (string) $id)->all();
+
+            $this->merge([
+                'affiliateIds' => array_values(array_filter(
+                    $value,
+                    fn ($id) => !in_array((string) $id, $appliedToAll, true)
+                )),
+            ]);
         }
     }
 
