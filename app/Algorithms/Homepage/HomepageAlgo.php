@@ -29,9 +29,11 @@ class HomepageAlgo
 
             DB::transaction(function () use ($request) {
 
-                $oldValue = $this->homepage->value ?? [];
+                $oldValue = Homepage::normalizeImages($this->homepage->value ?? []);
 
-                $value = $request->input('value', []);
+                // Admin form echoes back resolved (full) URLs for untouched
+                // images; store only filenames so data is portable across envs.
+                $value = Homepage::normalizeImages($request->input('value', []));
                 $files = $request->file('value', []);
 
                 if ($files) {

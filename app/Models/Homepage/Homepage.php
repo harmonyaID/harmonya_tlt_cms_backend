@@ -94,11 +94,48 @@ class Homepage extends BaseModel
             return null;
         }
 
+        $filename = self::toFilename($filename);
+
         if (Str::startsWith($filename, ['http://', 'https://'])) {
             return $filename;
         }
 
         return Storage::disk('public')->url(PathConstant::IMAGES_HOMEPAGE . $filename);
+    }
+
+    /**
+     * Turn a URL pointing to our own homepage storage (any domain/env) back
+     * into a plain filename. External URLs are returned untouched.
+     */
+    public static function toFilename(string $value): string
+    {
+        $marker = '/storage/' . PathConstant::IMAGES_HOMEPAGE;
+
+        if (Str::startsWith($value, ['http://', 'https://']) && Str::contains($value, $marker)) {
+            return Str::afterLast($value, $marker);
+        }
+
+        return $value;
+    }
+
+    /**
+     * Recursively normalize every image key in a value tree to a filename.
+     */
+    public static function normalizeImages($data, $key = null)
+    {
+        if (is_array($data)) {
+            $result = [];
+            foreach ($data as $k => $v) {
+                $result[$k] = self::normalizeImages($v, is_int($k) ? $key : $k);
+            }
+            return $result;
+        }
+
+        if (is_string($data) && $data !== '' && $key && in_array($key, self::$imageKeys, true)) {
+            return self::toFilename($data);
+        }
+
+        return $data;
     }
 
     private function resolveImages($data, $key = null)
