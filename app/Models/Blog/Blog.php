@@ -84,6 +84,12 @@ class Blog extends BaseModel
             ->values();
     }
 
+    /**
+     * Public detail: properties are returned with the data a card needs
+     * (same brief as the property list + price), and only active ones.
+     */
+    public bool $withCardData = false;
+
     public function properties(): BelongsToMany
     {
         return $this->belongsToMany(\App\Models\Property\Property::class, 'blog_property', 'blogId', 'propertyId')
