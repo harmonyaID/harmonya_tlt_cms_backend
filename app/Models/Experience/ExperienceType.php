@@ -44,7 +44,17 @@ class ExperienceType extends BaseModel
                 $query->where('name', 'LIKE', "%$request->search%");
             }
 
-        })->orderBy('id', 'ASC');
+        })->ordered();
+    }
+
+    /**
+     * By `order` (empty order last), then by id.
+     */
+    public function scopeOrdered($query)
+    {
+        return $query->orderByRaw('`order` IS NULL')
+            ->orderBy('order', 'ASC')
+            ->orderBy('id', 'ASC');
     }
 
     /*

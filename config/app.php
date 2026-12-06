@@ -54,6 +54,10 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Public website (FE) domain, e.g. https://staging.thelembongantraveller.com.
+    // Used to build URLs of FE pages such as the SEO canonical URL.
+    'frontend_url' => env('FRONTEND_URL'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone
