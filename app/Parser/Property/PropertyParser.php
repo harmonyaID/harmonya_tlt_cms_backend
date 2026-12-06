@@ -139,7 +139,7 @@ class PropertyParser extends BaseParser
                     'name' => $tag->name,
                 ];
             }),
-            'seo' => SeoParser::first($data->seo),
+            'seo' => SeoParser::first($data->seo, config('services.sitemap.property_path', '/stay')),
             'acf' => AcfParser::forContent($data->acf),
             'createdAt' => optional($data->createdAt)->format('d/m/Y H:i'),
             'coverPhoto' => $data->coverPhotoUrl(),
@@ -206,7 +206,7 @@ class PropertyParser extends BaseParser
             'coverPhoto' => $data->coverPhotoUrl(),
             'address' => optional($data->addresses->first())->address,
             'area' => optional($data->cardArea())->only('id', 'name'),
-            'seo' => SeoParser::first($data->seo),
+            'seo' => SeoParser::first($data->seo, config('services.sitemap.property_path', '/stay')),
             'bedrooms' => $data->featureValue('Bedroom'),
             'bathrooms' => $data->featureValue('Bathroom'),
 

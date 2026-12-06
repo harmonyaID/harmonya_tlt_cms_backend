@@ -3,6 +3,8 @@
 namespace App\Parser\Blog;
 
 use App\Parser\Acf\AcfParser;
+use App\Parser\Property\PropertyParser;
+use App\Services\Constant\Property\PropertyStatus;
 use App\Parser\Seo\SeoParser;
 use Logia\Core\Parser\BaseParser;
 
@@ -40,13 +42,7 @@ class BlogParser extends BaseParser
             'additionalContent' => $data->additionalContent,
             'author' => $data->author,
             'tags' => $tags,
-            'properties' => $data->properties
-                ->map(fn ($property) => [
-                    'id' => $property->id,
-                    'nickname' => $property->nickname,
-                    'order' => $property->pivot->order,
-                ])
-                ->values(),
+            'properties' => self::properties($data),
             'locale' => $data->locale,
             'visibility' => $data->visibility,
             'isActive' => $data->isActive,
@@ -108,5 +104,34 @@ class BlogParser extends BaseParser
                 ->format('d/m/Y H:i'),
             'uniqueVisitorCount' => $data->uniqueVisitorCount(),
         ];
+    }
+
+    /**
+     * Admin: {id, nickname, order}. Public detail ($withCardData): the same brief
+     * used by the property list + order + price, only active properties.
+     */
+    private static function properties($blog)
+    {
+        if ($blog->withCardData) {
+            return $blog->properties
+                ->where('statusId', PropertyStatus::ACTIVE_ID)
+                ->map(fn ($property) => PropertyParser::brief($property) + [
+                    'order' => $property->pivot->order,
+                    'currency' => $property->currency,
+                    'price' => $property->pricing ? [
+                        'weekdayBasePrice' => $property->pricing->weekdayBasePrice,
+                        'weekendBasePrice' => $property->pricing->weekendBasePrice,
+                    ] : null,
+                ])
+                ->values();
+        }
+
+        return $blog->properties
+            ->map(fn ($property) => [
+                'id' => $property->id,
+                'nickname' => $property->nickname,
+                'order' => $property->pivot->order,
+            ])
+            ->values();
     }
 }
