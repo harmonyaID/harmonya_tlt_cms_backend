@@ -14,6 +14,7 @@ class ExperienceTypeParser extends BaseParser
         return [
             'id' => $data->id,
             'name' => $data->name,
+            'order' => $data->order,
             'description' => $data->description,
             'additionalContent' => $data->additionalContent,
             'blogs' => $data->blogs->map(fn($blog) => ['id' => $blog->id, 'title' => $blog->title])->values(),
@@ -31,6 +32,7 @@ class ExperienceTypeParser extends BaseParser
         return [
             'id' => $data->id,
             'name' => $data->name,
+            'order' => $data->order,
             'description' => $data->description,
             'additionalContent' => $data->additionalContent,
             'blogs' => $data->blogs->map(fn($blog) => ['id' => $blog->id, 'title' => $blog->title])->values(),

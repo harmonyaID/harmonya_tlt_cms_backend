@@ -154,7 +154,7 @@ class PropertyVariantParser extends BaseParser
                     'name' => $tag->name,
                 ];
             }),
-            'seo' => SeoParser::first($data->seo),
+            'seo' => SeoParser::first($data->seo, config('services.sitemap.property_path', '/stay')),
             'acf' => AcfParser::forContent($data->acf),
             'createdAt' => optional($data->createdAt)->format('d/m/Y H:i'),
             'coverPhoto' => $cover ? $cover->pathUrl() : null,
@@ -216,7 +216,7 @@ class PropertyVariantParser extends BaseParser
             'coverPhoto' => $cover ? $cover->pathUrl() : null,
             'address' => optional($data->addresses->first())->address,
             'area' => optional($data->addresses->first()?->area)->only('id', 'name'),
-            'seo' => SeoParser::first($data->seo),
+            'seo' => SeoParser::first($data->seo, config('services.sitemap.property_path', '/stay')),
         ];
     }
 }

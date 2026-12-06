@@ -12,6 +12,7 @@ class ExperienceTypeRequest extends FormRequest
     {
         return [
             'name' => 'required|string',
+            'order' => 'nullable|integer|min:0',
             'description' => 'nullable|string',
             'additionalContent' => 'nullable|string',
 
