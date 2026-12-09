@@ -157,6 +157,25 @@ class PropertyParser extends BaseParser
         ];
     }
 
+    /**
+     * Property card used inside other content (blog, offer ...):
+     * the list brief + currency + base price. Needs `pricing` loaded.
+     */
+    public static function card($data)
+    {
+        if (!$data) {
+            return null;
+        }
+
+        return self::brief($data) + [
+            'currency' => $data->currency,
+            'price' => $data->pricing ? [
+                'weekdayBasePrice' => $data->pricing->weekdayBasePrice,
+                'weekendBasePrice' => $data->pricing->weekendBasePrice,
+            ] : null,
+        ];
+    }
+
     public static function brief($data)
     {
         if (!$data) {

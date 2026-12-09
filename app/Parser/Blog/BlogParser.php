@@ -115,13 +115,8 @@ class BlogParser extends BaseParser
         if ($blog->withCardData) {
             return $blog->properties
                 ->where('statusId', PropertyStatus::ACTIVE_ID)
-                ->map(fn ($property) => PropertyParser::brief($property) + [
+                ->map(fn ($property) => PropertyParser::card($property) + [
                     'order' => $property->pivot->order,
-                    'currency' => $property->currency,
-                    'price' => $property->pricing ? [
-                        'weekdayBasePrice' => $property->pricing->weekdayBasePrice,
-                        'weekendBasePrice' => $property->pricing->weekendBasePrice,
-                    ] : null,
                 ])
                 ->values();
         }
