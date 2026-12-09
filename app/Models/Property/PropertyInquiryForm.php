@@ -25,6 +25,7 @@ class PropertyInquiryForm extends BaseModel
         'isDatesFlexible' => 'boolean',
         'flexibleYear' => 'integer',
         'adultCount' => 'integer',
+        'childCount' => 'integer',
         'childrenAges' => 'array',
         'checkInDate' => 'date',
         'checkOutDate' => 'date',
@@ -122,8 +123,14 @@ class PropertyInquiryForm extends BaseModel
      |-------------------------------------------------------------------------
      */
 
+    /**
+     * childCount as sent by the website; older rows (no childCount) fall back
+     * to the number of entries in childrenAges.
+     */
     public function childCount(): int
     {
-        return count($this->childrenAges ?? []);
+        $childCount = $this->attributes['childCount'] ?? null;
+
+        return $childCount !== null ? (int) $childCount : count($this->childrenAges ?? []);
     }
 }
