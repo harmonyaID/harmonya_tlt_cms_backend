@@ -18,7 +18,7 @@ class OfferParser extends BaseParser
         $properties = [];
 
         foreach ($data->properties ?? [] as $property) {
-            $properties[] = PropertyParser::brief($property);
+            $properties[] = PropertyParser::card($property);
         }
 
         $tags = [];

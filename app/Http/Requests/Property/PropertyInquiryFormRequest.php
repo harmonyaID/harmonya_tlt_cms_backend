@@ -43,6 +43,7 @@ class PropertyInquiryFormRequest extends FormRequest
 
             // Guests
             'adultCount' => 'required|integer|min:1',
+            'childCount' => 'nullable|integer|min:0',
             'childrenAges' => 'nullable|array',
             'childrenAges.*' => 'integer|min:0|max:17',
 
