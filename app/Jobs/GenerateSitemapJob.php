@@ -13,7 +13,9 @@ class GenerateSitemapJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable;
 
-    public int $timeout = 300;
+    // FE bisa lambat (~5-10 detik per halaman): crawl ±250 halaman butuh 15-20 menit.
+    // Queue retry_after (DB_QUEUE_RETRY_AFTER) harus lebih besar dari nilai ini.
+    public int $timeout = 1800;
     public int $tries = 1;
 
     public function handle(): void
