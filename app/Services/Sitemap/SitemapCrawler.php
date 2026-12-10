@@ -31,6 +31,9 @@ class SitemapCrawler
     private string $scheme;
     private string $host;
 
+    /** Teks halaman 404 FE (diambil dari URL acak), untuk mengenali soft 404. */
+    private ?string $notFoundFingerprint = null;
+
     public function __construct(
         private string $baseUrl,
         private int $maxPages = 300,
@@ -68,6 +71,8 @@ class SitemapCrawler
                 $queue[] = [$seed, 0];
             }
         }
+        $this->notFoundFingerprint = $this->probeNotFound($start);
+
         $found = [];
         $scanned = 0;
         $skipped = 0;
@@ -100,10 +105,17 @@ class SitemapCrawler
 
                 $xpath = new DOMXPath($dom);
 
-                // soft 404: FE membalas 200 untuk slug yang tidak ada, tapi tanpa <title>
-                if (isset($seeds[$url]) && trim((string)optional($xpath->query('//title')->item(0))->textContent) === '') {
-                    $skipped++;
-                    continue;
+                // soft 404: FE membalas 200 (bukan 404) untuk path yang tidak ada.
+                // Saat diakses bersamaan FE bisa membalas halaman 404 untuk halaman yang ada,
+                // jadi dicek ulang sekali secara terpisah sebelum dibuang.
+                if ($this->isNotFound($xpath)) {
+                    $retry = $this->fetchAlone($url);
+                    if (!$retry || $this->isNotFound($retry[1])) {
+                        $skipped++;
+                        continue;
+                    }
+
+                    [$response, $xpath] = $retry;
                 }
 
                 // link tetap diikuti walau halaman ini noindex, tapi halamannya tidak dimasukkan
@@ -164,6 +176,78 @@ class SitemapCrawler
         libxml_use_internal_errors($previous);
 
         return $loaded ? $dom : null;
+    }
+
+    /**
+     * Ambil teks halaman 404 FE dari path acak yang pasti tidak ada.
+     */
+    private function probeNotFound(string $start): ?string
+    {
+        try {
+            $url = rtrim($start, '/') . '/__sitemap-not-found-' . bin2hex(random_bytes(6));
+            $response = Http::withHeaders(['User-Agent' => 'SitemapCrawler/1.0', 'Accept' => 'text/html'])
+                ->timeout(15)
+                ->get($url);
+        } catch (\Throwable) {
+            return null;
+        }
+
+        // FE yang membalas 404 dengan benar tidak butuh fingerprint
+        if (!$response->successful() || !$this->isHtml($response)) {
+            return null;
+        }
+
+        $dom = $this->parse($response->body());
+
+        return $dom ? $this->visibleText(new DOMXPath($dom)) : null;
+    }
+
+    /**
+     * @return array{0: Response, 1: DOMXPath}|null
+     */
+    private function fetchAlone(string $url): ?array
+    {
+        try {
+            $response = Http::withHeaders(['User-Agent' => 'SitemapCrawler/1.0', 'Accept' => 'text/html'])
+                ->timeout(30)
+                ->get($url);
+        } catch (\Throwable) {
+            return null;
+        }
+
+        if (!$response->successful() || !$this->isHtml($response)) {
+            return null;
+        }
+
+        $dom = $this->parse($response->body());
+
+        return $dom ? [$response, new DOMXPath($dom)] : null;
+    }
+
+    private function isNotFound(DOMXPath $xpath): bool
+    {
+        $text = $this->visibleText($xpath);
+
+        if ($this->notFoundFingerprint !== null && $text === $this->notFoundFingerprint) {
+            return true;
+        }
+
+        $marker = trim((string)config('services.sitemap.not_found_text'));
+
+        return $marker !== '' && str_contains($text, $marker);
+    }
+
+    /**
+     * Teks yang terlihat di <body> (tanpa script/style), spasi dirapikan.
+     */
+    private function visibleText(DOMXPath $xpath): string
+    {
+        $parts = [];
+        foreach ($xpath->query('//body//text()[not(ancestor::script) and not(ancestor::style) and not(ancestor::noscript)]') as $node) {
+            $parts[] = $node->nodeValue;
+        }
+
+        return trim(preg_replace('/\s+/u', ' ', implode(' ', $parts)));
     }
 
     private function isNoindex(DOMXPath $xpath): bool

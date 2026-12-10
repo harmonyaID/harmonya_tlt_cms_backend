@@ -54,6 +54,9 @@ class WordPressIslandGuideImporter
         77116 => 'Island Guide - Island Shop',
         76856 => 'Island Guide - Island Transport',
         77281 => 'Island Guide - Island Transport',
+        25545 => 'Island Guide - Community', // LEMBONGAN SURF TEAM
+        33624 => 'Island Guide - Community', // PAWS OF LEMBONGAN
+        48866 => 'Island Guide - Community', // WORK WITH THE LEMBONGAN TRAVELLER
     ];
 
     /** @param array<int|string,string> $idToUrl WordPress media ID => URL, for images inside descriptions */
@@ -114,14 +117,18 @@ class WordPressIslandGuideImporter
                 $attributes['description'] = $this->converter->convert($row['Content'] ?? '', $title);
             }
 
-            $imageUrl = trim((string) ($row['Image URL'] ?? ''));
+            $imageUrl = $this->featuredImageUrl($row);
             $thumbnail = $this->thumbnailName($imageUrl);
 
             if ($guide) {
                 $guide->update($attributes);
 
-                // thumbnail is only filled in when the guide has none yet
-                if (!$guide->thumbnail && $thumbnail) {
+                // thumbnail is only filled in when the guide has none yet, or its
+                // file was never put in place (e.g. a wrong name from an earlier run)
+                $hasFile = $guide->thumbnail
+                    && is_file(PathConstant::IMAGES_ISLAND_GUIDE_STORAGE_PUBLIC_PATH() . $guide->thumbnail);
+
+                if (!$hasFile && $thumbnail) {
                     $guide->update(['thumbnail' => $thumbnail]);
                 }
             } else {
@@ -161,6 +168,21 @@ class WordPressIslandGuideImporter
                 'robotFollow' => true,
             ]
         );
+    }
+
+    /**
+     * The featured image URL. "Image URL" can hold several images joined by "|"
+     * (featured first), so "Image Featured" is used, else the first of the list.
+     */
+    private function featuredImageUrl(array $row): string
+    {
+        $featured = trim((string) ($row['Image Featured'] ?? ''));
+
+        if ($featured !== '') {
+            return $featured;
+        }
+
+        return trim(explode('|', (string) ($row['Image URL'] ?? ''))[0]);
     }
 
     /**
