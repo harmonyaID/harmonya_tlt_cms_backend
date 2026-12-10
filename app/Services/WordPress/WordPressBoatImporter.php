@@ -63,6 +63,7 @@ class WordPressBoatImporter
         76010 => 'Boat - Boat Transfer', // D'CAMEL FAST FERRY
         49328 => 'Boat - Private Boat', // PRIVATE TRANSFERS - MORIN
         68022 => 'Boat - Private Boat', // ROCKY FAST CRUISE PRIVATE TRANSFERS
+        77725 => 'Boat - Private Boat', // KALM CHARTERS (Select Portfolio Export)
     ];
 
     /** @param array<int|string,string> $idToUrl WordPress media ID => URL, for images inside descriptions */

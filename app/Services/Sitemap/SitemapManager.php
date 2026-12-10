@@ -3,7 +3,10 @@
 namespace App\Services\Sitemap;
 
 use App\Jobs\GenerateSitemapJob;
+use App\Models\Blog\Blog;
 use App\Models\Configuration\WebsiteInformation;
+use App\Models\Experience\ExperienceArea;
+use App\Models\Offer\Offer;
 use App\Models\Property\Property;
 use App\Models\Property\PropertyVariant;
 use App\Services\Constant\Property\PropertyStatus;
@@ -46,41 +49,66 @@ class SitemapManager
     /**
      * Scan sekarang (sinkron). Dipakai oleh job dan command.
      */
-    public static function generate(?string $url = null, int $maxPages = 300): array
+    public static function generate(?string $url = null, ?int $maxPages = null): array
     {
         $url = $url ?: self::websiteUrl();
         if (!$url) {
             throw new \InvalidArgumentException('Website url belum diisi');
         }
 
-        Cache::put(self::GENERATING_KEY, true, 600);
+        $maxPages = $maxPages ?: (int)config('services.sitemap.max_pages', 600);
+
+        Cache::put(self::GENERATING_KEY, true, 1800);
         try {
-            return (new SitemapCrawler($url, $maxPages, seedPaths: self::seedPaths()))->run();
+            return (new SitemapCrawler(
+                $url,
+                $maxPages,
+                batchSize: (int)config('services.sitemap.batch_size', 4),
+                seedPaths: self::seedPaths()
+            ))->run();
         } finally {
             Cache::forget(self::GENERATING_KEY);
         }
     }
 
     /**
-     * Path halaman yang tidak ditemukan lewat link (detail properti dimuat lewat JavaScript
-     * di FE), diambil dari slug properti aktif di database. Kandidat saja: crawler memverifikasi
-     * ke situs, jadi yang tidak ada di FE otomatis tidak masuk sitemap.
+     * Path halaman yang tidak ditemukan lewat link (card di FE dimuat lewat JavaScript),
+     * diambil dari database + daftar halaman statis di config. Kandidat saja: crawler
+     * memverifikasi ke situs, jadi yang 404 / noindex di FE tidak masuk sitemap.
      */
     public static function seedPaths(): array
     {
-        $base = '/' . trim((string)config('services.sitemap.property_path', '/stay'), '/');
         $paths = [];
 
+        $add = function (string $configKey, string $default, ?string $slug) use (&$paths) {
+            if ($slug) {
+                $base = '/' . trim((string)config("services.sitemap.$configKey", $default), '/');
+                $paths[$base . '/' . ltrim($slug, '/')] = true;
+            }
+        };
+
+        // /stay/{slug}: property & property variant aktif
         foreach ([PropertyVariant::class, Property::class] as $model) {
             $model::where('statusId', PropertyStatus::ACTIVE_ID)
                 ->with('seo')
                 ->get()
-                ->each(function ($item) use (&$paths, $base) {
-                    $slug = optional($item->seo)->slug;
-                    if ($slug) {
-                        $paths[$base . '/' . $slug] = true;
-                    }
-                });
+                ->each(fn ($item) => $add('property_path', '/stay', optional($item->seo)->slug));
+        }
+
+        // /offers/{slug}: offer aktif yang sedang berjalan
+        Offer::where('isActive', true)->running()->get(['id', 'slug'])
+            ->each(fn ($offer) => $add('offer_path', '/offers', $offer->slug));
+
+        // /neighbourhood/{slug}: experience area
+        ExperienceArea::with('seo')->get()
+            ->each(fn ($area) => $add('neighbourhood_path', '/neighbourhood', optional($area->seo)->slug));
+
+        // /blog/{slug}: blog yang tampil di website
+        Blog::publiclyListed()->get(['blogs.id', 'blogs.slug'])
+            ->each(fn ($blog) => $add('blog_path', '/blog', $blog->slug));
+
+        foreach ((array)config('services.sitemap.static_paths', []) as $path) {
+            $paths['/' . ltrim($path, '/')] = true;
         }
 
         return array_keys($paths);

@@ -54,6 +54,9 @@ class WordPressIslandGuideImporter
         77116 => 'Island Guide - Island Shop',
         76856 => 'Island Guide - Island Transport',
         77281 => 'Island Guide - Island Transport',
+        25545 => 'Island Guide - Community', // LEMBONGAN SURF TEAM
+        33624 => 'Island Guide - Community', // PAWS OF LEMBONGAN
+        48866 => 'Island Guide - Community', // WORK WITH THE LEMBONGAN TRAVELLER
     ];
 
     /** @param array<int|string,string> $idToUrl WordPress media ID => URL, for images inside descriptions */
