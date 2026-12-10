@@ -20,8 +20,8 @@ class ImportIslandGuidesFromWordPressCommand extends Command
 
     public function handle(WordPressCsvReader $reader, WordPressIslandGuideImporter $importer)
     {
-        $path = $this->argument('csv') ?: public_path('migration/wordpress/select-portfolio-export.csv');
-        $imageDir = $this->option('images') ?: public_path('migration/wordpress/images');
+        $path = $this->cleanPath($this->argument('csv')) ?: public_path('migration/wordpress/select-portfolio-export.csv');
+        $imageDir = $this->cleanPath($this->option('images')) ?: public_path('migration/wordpress/images');
         $dryRun = (bool) $this->option('dry-run');
         $withDescription = !$this->option('without-description');
         $download = (bool) $this->option('download-images');
@@ -31,7 +31,7 @@ class ImportIslandGuidesFromWordPressCommand extends Command
             return self::FAILURE;
         }
 
-        if ($media = $this->option('media')) {
+        if ($media = $this->cleanPath($this->option('media'))) {
             if (!is_file($media)) {
                 $this->error("Media file not found: {$media}");
                 return self::FAILURE;
@@ -81,5 +81,13 @@ class ImportIslandGuidesFromWordPressCommand extends Command
         $this->info(($dryRun ? 'Dry run. Would import: ' : 'Done. Imported/updated: ') . "{$imported}, Skipped (not an Island Guide): {$skipped}, Failed: {$failed}");
 
         return $failed > 0 ? self::FAILURE : self::SUCCESS;
+    }
+
+    /** Strips quotes left in a path, e.g. the curly quotes “...” a chat app puts in a pasted command. */
+    private function cleanPath(?string $path): ?string
+    {
+        $path = preg_replace('/^[\s"\'“”‘’]+|[\s"\'“”‘’]+$/u', '', (string) $path);
+
+        return $path === '' ? null : $path;
     }
 }
