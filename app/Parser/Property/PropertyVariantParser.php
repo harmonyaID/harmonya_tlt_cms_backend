@@ -32,6 +32,7 @@ class PropertyVariantParser extends BaseParser
             'parentPropertyId' => $data->parentPropertyId,
             'parentProperty' => $data->relationLoaded('parent') ? optional($data->parent)->only('id', 'nickname') : null,
             'nickname' => $data->nickname,
+            'guestyNickname' => $data->guestyNickname,
             'floorplanImage' => $data->floorplanImageUrl(),
             'isPopular' => $data->isPopular,
             'isNewVilla' => $data->sourceCreatedAt
@@ -177,6 +178,7 @@ class PropertyVariantParser extends BaseParser
             'parentPropertyId' => $data->parentPropertyId,
             'parentProperty' => $data->relationLoaded('parent') ? optional($data->parent)->only('id', 'nickname') : null,
             'nickname' => $data->nickname,
+            'guestyNickname' => $data->guestyNickname,
             'occupancy' => $data->occupancy,
             'bedrooms' => $data->featureValue('Bedroom'),
             'bathrooms' => $data->featureValue('Bathroom'),

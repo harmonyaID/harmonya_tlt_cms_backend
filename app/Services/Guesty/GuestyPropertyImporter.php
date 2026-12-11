@@ -16,15 +16,13 @@ use App\Models\Property\PropertyRoomType;
 use App\Models\Property\PropertyTag;
 use App\Models\Property\PropertySourceType;
 use App\Models\Property\PropertyType;
+use App\Models\Property\PropertyPricing;
 use App\Models\SEO\ContentSeo;
 use App\Models\Setting\SettingAmenity;
 use App\Models\Setting\SettingPropertyFeature;
 use App\Services\Constant\Property\PropertyAddressType;
 use App\Services\Constant\Property\PropertyAdvanceNoticeUnit;
 use App\Services\Constant\Property\PropertyAvailabilityType;
-use App\Services\Constant\Property\PropertyCleaningFeeType;
-use App\Services\Constant\Property\PropertyCleaningStatus;
-use App\Services\Constant\Property\PropertyListingType;
 use App\Services\Constant\Property\PropertyStatus;
 use App\Services\Constant\Property\PropertyUnitType;
 use App\Services\Constant\Storage\PathConstant;
@@ -46,14 +44,22 @@ class GuestyPropertyImporter
     private array $parentCache = [];
 
     public function __construct(
-        protected GuestyClient $client
+        protected GuestyClient $client,
+        protected GuestyListingMapper $mapper
     ) {}
 
     /**
      * Import Guesty listing.
+     *
+     * A Multi-Unit listing (MTL) becomes the parent Property, not a variant:
+     * its sub-units (MTL_CHILD) are the variants.
      */
-    public function import(array $listing): PropertyVariant
+    public function import(array $listing): PropertyVariant|Property
     {
+        if (($listing['type'] ?? null) === 'MTL') {
+            return $this->importMultiUnitParent($listing);
+        }
+
         // Every Guesty API call runs before the database transaction, so a slow
         // or failing request never keeps the transaction (and its locks) open.
         $spaces = $this->fetchSpaces($listing);
@@ -91,15 +97,18 @@ class GuestyPropertyImporter
                         ?? $listing['nickname']
                         ?? 'Untitled',
 
+                    // Guesty's internal name, e.g. "Gecko - Bungalow (1)" (read only)
+                    'guestyNickname' => $listing['nickname'] ?? null,
+
                     'propertyTypeId' => $this->resolvePropertyTypeId(
                         $listing['propertyType'] ?? null
                     ),
 
-                    'unitTypeId' => $this->mapUnitType(
+                    'unitTypeId' => $this->mapper->mapUnitType(
                         $listing['type'] ?? 'SINGLE'
                     ),
 
-                    'listingTypeId' => $this->mapListingType(
+                    'listingTypeId' => $this->mapper->mapListingType(
                         $listing['roomType'] ?? null
                     ),
 
@@ -113,7 +122,7 @@ class GuestyPropertyImporter
                         ? PropertyStatus::ACTIVE_ID
                         : PropertyStatus::INACTIVE_ID,
 
-                    'cleaningStatusId' => $this->mapCleaningStatus(
+                    'cleaningStatusId' => $this->mapper->mapCleaningStatus(
                         $listing['cleaningStatus']['value'] ?? null
                     ),
 
@@ -223,72 +232,7 @@ class GuestyPropertyImporter
         array $listing,
         array $spaces = []
     ): void {
-        $hasSpaces = !empty($spaces);
-
-        /*
-         * Bedroom count
-         */
-        $bedrooms = null;
-
-        if ($hasSpaces) {
-            $bedrooms = collect($spaces)
-                ->where('type', 'BEDROOM')
-                ->count();
-        } else {
-            $bedrooms = $listing['bedrooms'] ?? null;
-        }
-
-        /*
-         * Bathroom count
-         */
-        $bathrooms = null;
-
-        if ($hasSpaces) {
-            // A half bathroom (toilet + sink, no shower) counts as 0.5, like Guesty's own "bathrooms".
-            $bathrooms = collect($spaces)->sum(fn ($space) => match ($space['type'] ?? null) {
-                'FULL_BATHROOM' => 1,
-                'HALF_BATHROOM' => 0.5,
-                default => 0,
-            });
-        } else {
-            $bathrooms = $listing['bathrooms'] ?? null;
-        }
-
-        /*
-         * Bed count
-         *
-         * Sum all bed quantities from all spaces.
-         * Does not include other items such as CRIB.
-         */
-        $beds = null;
-
-        if ($hasSpaces) {
-            $beds = collect($spaces)->sum(function ($space) {
-                return collect($space['beds'] ?? [])
-                    ->sum(fn ($quantity) => (int) $quantity);
-            });
-        } elseif (!empty($listing['listingRooms'])) {
-            $beds = collect($listing['listingRooms'])
-                ->sum(function ($room) {
-                    return collect($room['beds'] ?? [])
-                        ->sum(fn ($bed) => (int) ($bed['quantity'] ?? 0));
-                });
-        } elseif (!empty($listing['bedArrangements']['bedrooms'])) {
-            $beds = collect($listing['bedArrangements']['bedrooms'])
-                ->sum(function ($room) {
-                    return collect($room['beds'] ?? [])
-                        ->sum(fn ($quantity) => (int) $quantity);
-                });
-        }
-
-        /*
-         * Feature values
-         */
-        $values = [
-            'Bedroom' => $bedrooms,
-            'Bed' => $beds,
-            'Bathroom' => $bathrooms,
-        ];
+        $values = $this->mapper->featureValues($listing, $spaces);
 
         $syncData = [];
 
@@ -485,41 +429,50 @@ class GuestyPropertyImporter
         PropertyVariant $property,
         array $listing
     ): void {
-        $prices = $listing['prices'] ?? [];
-
-        $cleaningFeeValue = $listing['financials']['cleaningFee']['value']
-            ?? null;
-
         PropertyVariantPricing::updateOrCreate(
             ['propertyVariantId' => $property->id],
-            [
-                'weekdayBasePrice' => $prices['basePrice'] ?? null,
-
-                'weekendBasePrice' => $prices['weekendBasePrice'] ?? null,
-
-                'rateStrategy' => $listing['yieldManagement']['rateStrategy']['name']
-                    ?? null,
-
-                'cleaningFee' => $prices['cleaningFee']
-                    ?? ($cleaningFeeValue['formula'] ?? null),
-
-                'cleaningFeeTypeId' => $this->mapCleaningFeeType(
-                    $cleaningFeeValue['multiplier'] ?? null
-                ),
-
-                'extraPersonFee' => $prices['extraPersonFee'] ?? null,
-
-                'securityDepositFee' => $prices['securityDepositFee'] ?? null,
-
-                'weeklyDiscount' => isset($prices['weeklyPriceFactor'])
-                    ? round((1 - $prices['weeklyPriceFactor']) * 100, 2)
-                    : 0,
-
-                'monthlyDiscount' => isset($prices['monthlyPriceFactor'])
-                    ? round((1 - $prices['monthlyPriceFactor']) * 100, 2)
-                    : 0,
-            ]
+            $this->mapper->pricingAttributes($listing)
         );
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Multi-Unit parent (MTL)
+    |--------------------------------------------------------------------------
+    */
+
+    /**
+     * Guesty MULTI-UNIT listing => parent Property (found by guestyId, adopted by
+     * name, or created). Fills what the website shows for it: guest capacity,
+     * currency and pricing. Name, status, SEO and content stay as the admin set them.
+     */
+    private function importMultiUnitParent(array $listing): Property
+    {
+        $name = trim((string) ($listing['title'] ?? $listing['nickname'] ?? ''));
+
+        return DB::transaction(function () use ($listing, $name) {
+            $parent = $this->findOrCreateGuestyParent($listing['_id'], $name, $listing);
+
+            if (!$parent) {
+                throw new \RuntimeException('Multi-Unit listing ' . ($listing['_id'] ?? '?') . ' has no title.');
+            }
+
+            $parent->update([
+                'unitTypeId' => PropertyUnitType::MULTI_UNIT_ID,
+                'occupancy' => $listing['accommodates'] ?? $parent->occupancy,
+                'currency' => $listing['prices']['currency'] ?? $parent->currency,
+            ]);
+
+            PropertyPricing::updateOrCreate(
+                ['propertyId' => $parent->id],
+                $this->mapper->pricingAttributes($listing)
+            );
+
+            $this->parentCache['g:' . $listing['_id']] = $parent;
+
+            return $parent;
+        });
     }
 
     /*
@@ -583,7 +536,7 @@ class GuestyPropertyImporter
 
             foreach ($beds as $bed) {
                 $bedType = PropertyBedType::firstOrCreate([
-                    'name' => $this->mapBedTypeName($bed['type'] ?? null)
+                    'name' => $this->mapper->mapBedTypeName($bed['type'] ?? null)
                 ]);
 
                 PropertyVariantRoom::create([
@@ -954,7 +907,7 @@ class GuestyPropertyImporter
 
             'unitTypeId' => PropertyUnitType::MULTI_UNIT_ID,
 
-            'listingTypeId' => $this->mapListingType(
+            'listingTypeId' => $this->mapper->mapListingType(
                 $child['roomType'] ?? null
             ),
 
@@ -989,64 +942,9 @@ class GuestyPropertyImporter
         ]);
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Mappers
-    |--------------------------------------------------------------------------
-    */
 
-    private function mapUnitType(string $type): int
-    {
-        return match ($type) {
-            'MTL', 'MTL_CHILD' => PropertyUnitType::MULTI_UNIT_ID,
-            default => PropertyUnitType::SINGLE_UNIT_ID,
-        };
-    }
 
-    private function mapListingType(?string $roomType): int
-    {
-        return match ($roomType) {
-            'Private room' => PropertyListingType::PRIVATE_ROOM_ID,
-            'Shared room' => PropertyListingType::SHARED_ROOM_ID,
-            default => PropertyListingType::ENTIRE_HOME_ID,
-        };
-    }
 
-    private function mapCleaningStatus(?string $status): int
-    {
-        return match ($status) {
-            'dirty' => PropertyCleaningStatus::DIRTY_ID,
 
-            'clean' => PropertyCleaningStatus::CLEAN_ID,
 
-            'waiting_for_inspection',
-            'inspection' => PropertyCleaningStatus::WAITING_FOR_INSPECTION_ID,
-
-            null => PropertyCleaningStatus::NOT_SET_ID,
-
-            default => PropertyCleaningStatus::UNKNOWN_ID,
-        };
-    }
-
-    private function mapCleaningFeeType(?string $multiplier): ?int
-    {
-        return match ($multiplier) {
-            'PER_NIGHT' => PropertyCleaningFeeType::PER_NIGHT_ID,
-            'PER_STAY' => PropertyCleaningFeeType::PER_STAY_ID,
-            default => null,
-        };
-    }
-
-    private function mapBedTypeName(?string $type): string
-    {
-        if (!$type) {
-            return 'Bed';
-        }
-
-        return ucwords(
-            strtolower(
-                str_replace('_', ' ', $type)
-            )
-        );
-    }
 }

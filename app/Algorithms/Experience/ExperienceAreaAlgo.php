@@ -41,6 +41,7 @@ class ExperienceAreaAlgo
                         'deleteFeaturedImage',
                         'deleteMapImage',
                         'deleteBanner',
+                        'tagIds',
                     ]) + created_by()
                 );
 
@@ -49,6 +50,7 @@ class ExperienceAreaAlgo
                 }
 
                 $this->saveCustomInformations($request);
+                $this->saveTags($request);
 
                 if (
                     $request->hasFile('featuredImage') &&
@@ -101,7 +103,7 @@ class ExperienceAreaAlgo
             });
 
             return success(
-                $this->experienceArea->load('type', 'seo')
+                $this->experienceArea->load('type', 'seo', 'tags')
             );
         } catch (\Error $error) {
             exception($error);
@@ -122,10 +124,12 @@ class ExperienceAreaAlgo
                         'deleteFeaturedImage',
                         'deleteMapImage',
                         'deleteBanner',
+                        'tagIds',
                     ])
                 );
 
                 $this->saveCustomInformations($request);
+                $this->saveTags($request);
 
                 if ($request->boolean('deleteFeaturedImage')) {
                     $this->deleteImage(
@@ -222,7 +226,7 @@ class ExperienceAreaAlgo
             return success(
                 $this->experienceArea
                     ->fresh()
-                    ->load('type', 'seo')
+                    ->load('type', 'seo', 'tags')
             );
         } catch (\Error $error) {
             exception($error);
@@ -250,6 +254,8 @@ class ExperienceAreaAlgo
                     $this->deleteImage($icon);
                 }
 
+                $this->experienceArea->tags()->detach();
+
                 if ($this->experienceArea->seo) {
                     $this->experienceArea->seo()->delete();
                 }
@@ -276,8 +282,8 @@ class ExperienceAreaAlgo
     }
 
     /**
-     * Simpan customInformations beserta icon tiap item. icon: file = upload baru,
-     * URL lama = dipertahankan, kosong / tidak dikirim = tanpa icon.
+     * Saves customInformations with each item's icon. icon: file = new upload,
+     * old URL = kept, empty / not sent = no icon.
      */
     protected function saveCustomInformations(Request $request): void
     {
@@ -327,6 +333,14 @@ class ExperienceAreaAlgo
         );
 
         return $filename;
+    }
+
+    /** tagIds sent = the area's tags (an empty array removes them all); not sent = unchanged. */
+    protected function saveTags(Request $request): void
+    {
+        if ($request->has('tagIds')) {
+            $this->experienceArea->tags()->sync((array) ($request->tagIds ?: []));
+        }
     }
 
     protected function deleteImage(?string $filename): void

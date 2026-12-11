@@ -36,8 +36,8 @@ class MenuRequest extends FormRequest
     }
 
     /**
-     * featuredImage boleh berupa file baru (upload) atau string URL gambar lama
-     * (hasil GET) yang dikirim balik agar gambar tetap dipertahankan.
+     * featuredImage may be a new file (upload) or the old image URL string
+     * (from GET) sent back to keep the image.
      */
     private function featuredImageRules(): array
     {

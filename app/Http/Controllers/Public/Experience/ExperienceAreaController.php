@@ -12,7 +12,7 @@ class ExperienceAreaController extends Controller
     public function get(Request $request)
     {
         $areas = ExperienceArea::filter($request)
-            ->with('type', 'seo')
+            ->with('type', 'seo', 'tags')
             ->getOrPaginate($request);
 
         foreach ($areas as $area) {
@@ -30,6 +30,7 @@ class ExperienceAreaController extends Controller
         $area = ExperienceArea::with([
             'type',
             'seo',
+            'tags',
         ])
             ->bySlugOrId($idOrSlug)
             ->first();

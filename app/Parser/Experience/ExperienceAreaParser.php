@@ -33,6 +33,8 @@ class ExperienceAreaParser extends BaseParser
 
             'customInformations' => $data->customInformationsWithIconUrl(),
 
+            'tags' => self::tags($data),
+
             'experienceSection1Ids' =>
             $data->experienceSection1Ids,
 
@@ -91,6 +93,8 @@ class ExperienceAreaParser extends BaseParser
             'banner' => $data->bannerUrl(),
 
             'customInformations' => $data->customInformationsWithIconUrl(),
+
+            'tags' => self::tags($data),
 
             'experienceSection1' =>
             $data->getExperienceSection1Data()
@@ -168,5 +172,13 @@ class ExperienceAreaParser extends BaseParser
         return $properties
             ->map(fn($item) => ['id' => $item->id, 'nickname' => $item->nickname])
             ->values();
+    }
+
+    private static function tags($data): array
+    {
+        return $data->tags
+            ->map(fn ($tag) => ['id' => $tag->id, 'name' => $tag->name])
+            ->values()
+            ->all();
     }
 }

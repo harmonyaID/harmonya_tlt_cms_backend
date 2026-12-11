@@ -29,6 +29,16 @@ class ExperienceTag extends BaseModel
         );
     }
 
+    public function experienceAreas(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            ExperienceArea::class,
+            'experience_area_tag',
+            'tagId',
+            'experienceAreaId'
+        );
+    }
+
     public function scopeFilter($query, $request)
     {
         return $query

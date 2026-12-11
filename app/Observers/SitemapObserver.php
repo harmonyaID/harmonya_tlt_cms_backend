@@ -6,12 +6,12 @@ use App\Services\Sitemap\SitemapManager;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Memicu scan ulang sitemap ketika konten yang tampil di sitemap berubah:
- * dibuat, dihapus, dipulihkan, atau status tayangnya (draft/aktif), slug, noindex berubah.
+ * Triggers a new sitemap scan when content shown in the sitemap changes:
+ * created, deleted, restored, or its publish status (draft/active), slug or noindex changes.
  */
 class SitemapObserver
 {
-    /** kolom yang memengaruhi apakah/di mana sebuah halaman tayang */
+    /** columns that decide whether / where a page is published */
     private const WATCHED = [
         'isActive', 'statusId', 'status', 'visibility', 'slug', 'startDate', 'endDate',
         'robotIndex', 'websiteUrl',
@@ -39,7 +39,7 @@ class SitemapObserver
         try {
             SitemapManager::queue((int)config('services.sitemap.auto_delay', 60));
         } catch (\Throwable $e) {
-            // sitemap tidak boleh menggagalkan simpan konten
+            // the sitemap must never make saving content fail
             report($e);
         }
     }
