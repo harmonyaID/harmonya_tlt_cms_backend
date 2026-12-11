@@ -6,6 +6,8 @@ use App\Models\BaseModel;
 use App\Models\SEO\ContentSeo;
 use App\Models\Setting\SettingAmenity;
 use App\Models\Setting\SettingPropertyFeature;
+use App\Services\Constant\Property\PropertyStatus;
+use App\Services\Constant\Property\PropertyUnitType;
 use App\Models\Traits\HasDateRangeFilter;
 use App\Models\Traits\HasFeatureValue;
 use App\Models\Traits\HasMultiValueFilter;
@@ -149,6 +151,18 @@ class PropertyVariant extends BaseModel
 
         return asset('storage/' . PathConstant::IMAGES_PROPERTY_FLOORPLAN . $this->floorplanImage);
     }
+    /**
+     * Variants the website may show: active, and not a Guesty sub-unit (one room of a
+     * multi-unit, which is shown through its parent Property).
+     */
+    public function scopePubliclyVisible($query)
+    {
+        $unitType = $this->qualifyColumn('unitTypeId');
+
+        return $query->where($this->qualifyColumn('statusId'), PropertyStatus::ACTIVE_ID)
+            ->where(fn ($q) => $q->whereNull($unitType)->orWhere($unitType, '!=', PropertyUnitType::SUB_UNIT_ID));
+    }
+
     public function scopeFilter($query, $request)
     {
         return $query->where(function ($query) use ($request) {

@@ -18,6 +18,7 @@ class PropertyVariantController extends Controller
         $request->merge(['statusId' => PropertyStatus::ACTIVE_ID]);
 
         $properties = PropertyVariant::filter($request)
+            ->publiclyVisible()
             ->with(['parent', 'type', 'photos', 'addresses', 'features', 'tags', 'seo'])
             ->getOrPaginate($request);
 
@@ -27,7 +28,7 @@ class PropertyVariantController extends Controller
     public function detail($idOrSlug)
     {
         // $idOrSlug = id, SEO slug or the unique id from Guesty
-        $property = PropertyVariant::where('statusId', PropertyStatus::ACTIVE_ID)
+        $property = PropertyVariant::publiclyVisible()
             ->where(function ($query) use ($idOrSlug) {
                 $query->bySlugOrId($idOrSlug)->orWhere('guestyId', $idOrSlug);
             })
@@ -60,7 +61,7 @@ class PropertyVariantController extends Controller
      */
     public function nearby($id)
     {
-        $property = PropertyVariant::where('statusId', PropertyStatus::ACTIVE_ID)->with('addresses')->find($id);
+        $property = PropertyVariant::publiclyVisible()->with('addresses')->find($id);
         if (!$property) {
             errPropertyVariantGet();
         }
@@ -83,7 +84,7 @@ class PropertyVariantController extends Controller
             ->selectRaw("$haversine AS distanceKm")
             ->join('property_variant_addresses', 'property_variant_addresses.propertyVariantId', '=', 'property_variants.id')
             ->where('property_variants.id', '!=', $property->id)
-            ->where('property_variants.statusId', PropertyStatus::ACTIVE_ID)
+            ->publiclyVisible()
             ->whereNotNull('property_variant_addresses.latitude')
             ->whereNotNull('property_variant_addresses.longitude')
             ->havingRaw("$haversine <= ?", [$radiusKm])

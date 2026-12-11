@@ -87,13 +87,12 @@ class SitemapManager
             }
         };
 
-        // /stay/{slug}: property & property variant aktif
-        foreach ([PropertyVariant::class, Property::class] as $model) {
-            $model::where('statusId', PropertyStatus::ACTIVE_ID)
-                ->with('seo')
-                ->get()
-                ->each(fn ($item) => $add('property_path', '/stay', optional($item->seo)->slug));
-        }
+        // /stay/{slug}: property & property variant aktif (sub-unit Guesty tidak tampil di website)
+        $variants = PropertyVariant::publiclyVisible()->with('seo')->get();
+        $properties = Property::where('statusId', PropertyStatus::ACTIVE_ID)->with('seo')->get();
+
+        $variants->concat($properties)
+            ->each(fn ($item) => $add('property_path', '/stay', optional($item->seo)->slug));
 
         // /offers/{slug}: offer aktif yang sedang berjalan
         Offer::where('isActive', true)->running()->get(['id', 'slug'])
