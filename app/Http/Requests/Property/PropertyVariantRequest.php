@@ -126,6 +126,6 @@ class PropertyVariantRequest extends FormRequest
             'whyYoullLoveThis.*.value' => 'nullable|string',
 
             'seo' => 'nullable|array',
-        ], SeoRule::rules('seo.', $property?->seo), AcfRule::rules());
+        ], SeoRule::rules('seo.', $property?->seo, PropertyVariant::class), AcfRule::rules());
     }
 }
