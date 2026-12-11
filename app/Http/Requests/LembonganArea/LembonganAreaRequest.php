@@ -40,6 +40,6 @@ class LembonganAreaRequest extends FormRequest
             'deleteFeaturedImage' => 'nullable|boolean',
 
             'seo' => 'nullable|array',
-        ], SeoRule::rules('seo.', $area?->seo));
+        ], SeoRule::rules('seo.', $area?->seo, LembonganArea::class));
     }
 }

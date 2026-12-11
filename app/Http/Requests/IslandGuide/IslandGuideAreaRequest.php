@@ -28,6 +28,6 @@ class IslandGuideAreaRequest extends FormRequest
             'deleteBanner' => 'nullable|boolean',
 
             'seo' => 'nullable|array',
-        ] + SeoRule::rules('seo.', $islandGuideArea?->seo);
+        ] + SeoRule::rules('seo.', $islandGuideArea?->seo, IslandGuideArea::class);
     }
 }

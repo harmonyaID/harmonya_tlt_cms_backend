@@ -61,7 +61,7 @@ class ExperienceRequest extends FormRequest
             'deleteCatalogIds.*' => 'integer',
 
             'seo' => 'nullable|array',
-        ] + SeoRule::rules('seo.', $experience?->seo)
+        ] + SeoRule::rules('seo.', $experience?->seo, Experience::class)
           + AcfRule::rules();
     }
 }

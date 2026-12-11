@@ -76,6 +76,6 @@ class BoatRequest extends FormRequest
             'customInformations.*.customInformations.*.order' => 'nullable|integer',
 
             'seo' => 'nullable|array',
-        ] + SeoRule::rules('seo.', $boat?->seo) + AcfRule::rules();
+        ] + SeoRule::rules('seo.', $boat?->seo, Boat::class) + AcfRule::rules();
     }
 }
