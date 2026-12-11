@@ -31,6 +31,6 @@ class IslandGuideTypeRequest extends FormRequest
             'pageId' => 'nullable|integer|exists:pages,id',
 
             'seo' => 'nullable|array',
-        ] + SeoRule::rules('seo.', $islandGuideType?->seo);
+        ] + SeoRule::rules('seo.', $islandGuideType?->seo, IslandGuideType::class);
     }
 }

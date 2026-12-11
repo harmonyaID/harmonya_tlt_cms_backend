@@ -88,6 +88,6 @@ class BlogRequest extends FormRequest
             'tagIds.*' => 'integer|exists:blog_tags,id',
 
             'seo' => 'nullable|array',
-        ], SeoRule::rules('seo.', $blog?->seo), AcfRule::rules());
+        ], SeoRule::rules('seo.', $blog?->seo, Blog::class), AcfRule::rules());
     }
 }

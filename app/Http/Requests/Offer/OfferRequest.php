@@ -63,6 +63,6 @@ class OfferRequest extends FormRequest
             'tagIds.*' => 'integer|exists:offer_tags,id',
 
             'seo' => 'nullable|array',
-        ], SeoRule::rules('seo.', $offer?->seo), AcfRule::rules());
+        ], SeoRule::rules('seo.', $offer?->seo, Offer::class), AcfRule::rules());
     }
 }
