@@ -90,7 +90,7 @@ class PropertyGuestyConfigurationController extends Controller
             } catch (DecryptException $e) {
                 report($e);
 
-                // Data lama tidak bisa dibaca (APP_KEY berubah), jadi semua field wajib diisi ulang
+                // Old data cannot be read (APP_KEY changed), so every field must be filled in again
                 $missing = array_diff($requiredKeys, array_keys($incoming));
                 if ($missing) {
                     throw ValidationException::withMessages([
@@ -101,7 +101,7 @@ class PropertyGuestyConfigurationController extends Controller
 
                 $existing = [];
 
-                // Kosongkan nilai raw lama supaya dirty-check Eloquent tidak mencoba mendekripsinya lagi
+                // Clear the old raw values so Eloquent's dirty check does not try to decrypt them again
                 $config->setRawAttributes(
                     array_merge($config->getAttributes(), ['credentials' => null]),
                     true
@@ -114,7 +114,7 @@ class PropertyGuestyConfigurationController extends Controller
             ]);
         });
 
-        // Credentials berubah, jadi hapus access token yang di-cache supaya credentials baru langsung dipakai
+        // Credentials changed: forget the cached access token so the new credentials are used right away
         Cache::forget(GuestyClient::TOKEN_CACHE_KEY);
         Cache::forget(GuestyClient::CONFIG_CACHE_KEY);
 

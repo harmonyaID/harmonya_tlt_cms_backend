@@ -32,7 +32,7 @@ class PropertyVariantGuestySyncController extends Controller
     }
 
     /**
-     * Tombol "Sync" di satu property variant: tarik data Guesty-nya sekarang.
+     * "Sync" button of one property variant: pull its Guesty data now.
      */
     public function sync($id, Request $request, GuestyVariantSyncService $service)
     {
@@ -68,7 +68,7 @@ class PropertyVariantGuestySyncController extends Controller
     }
 
     /**
-     * Tombol "Sync All": sync semua variant yang punya guestyId, berjalan di background.
+     * "Sync All" button: sync every variant with a guestyId, in the background.
      */
     public function syncAll(Request $request)
     {
@@ -76,7 +76,7 @@ class PropertyVariantGuestySyncController extends Controller
             error(503, 'Guesty belum dikonfigurasi');
         }
 
-        // satu sync massal dalam satu waktu
+        // one bulk sync at a time
         if (!Cache::add('guesty:variant-sync:lock', true, 3600)) {
             return success(['queued' => false] + GuestyVariantSyncService::status());
         }
@@ -90,13 +90,13 @@ class PropertyVariantGuestySyncController extends Controller
     }
 
     /**
-     * Progress sync massal (untuk polling dari FE).
+     * Bulk sync progress (polled by the FE).
      */
     public function status()
     {
         $status = GuestyVariantSyncService::status();
 
-        // lock dilepas ketika job selesai
+        // the lock is released when the job is done
         if (!$status['running']) {
             Cache::forget('guesty:variant-sync:lock');
         }

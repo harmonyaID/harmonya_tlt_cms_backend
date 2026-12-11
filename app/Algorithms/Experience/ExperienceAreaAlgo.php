@@ -276,8 +276,8 @@ class ExperienceAreaAlgo
     }
 
     /**
-     * Simpan customInformations beserta icon tiap item. icon: file = upload baru,
-     * URL lama = dipertahankan, kosong / tidak dikirim = tanpa icon.
+     * Saves customInformations with each item's icon. icon: file = new upload,
+     * old URL = kept, empty / not sent = no icon.
      */
     protected function saveCustomInformations(Request $request): void
     {

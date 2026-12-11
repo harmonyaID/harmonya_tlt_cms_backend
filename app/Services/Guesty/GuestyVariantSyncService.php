@@ -7,8 +7,8 @@ use App\Models\Property\PropertyVariant;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * Menarik ulang data Guesty untuk PropertyVariant yang sudah ada (berdasarkan guestyId).
- * Pembuatan variant baru dari Guesty tetap lewat `properties:import-guesty`.
+ * Pulls Guesty data again for existing PropertyVariants (by guestyId).
+ * New variants from Guesty are still created by `properties:import-guesty`.
  */
 class GuestyVariantSyncService
 {
@@ -20,10 +20,10 @@ class GuestyVariantSyncService
     ) {}
 
     /**
-     * Sync satu variant.
+     * Sync one variant.
      *
-     * @throws \InvalidArgumentException jika variant belum terhubung ke Guesty
-     * @throws \Exception jika Guesty tidak bisa dihubungi / listing tidak ditemukan
+     * @throws \InvalidArgumentException when the variant is not linked to Guesty
+     * @throws \Exception when Guesty cannot be reached / the listing is not found
      */
     public function syncVariant(PropertyVariant $variant, bool $withPhotos = false): PropertyVariant|Property
     {
@@ -43,9 +43,9 @@ class GuestyVariantSyncService
     }
 
     /**
-     * Sync satu Property induk dari listing Multi-Unit (MTL) Guesty: kapasitas,
-     * currency dan harga. Property yang guestyId-nya bukan listing MTL dilewati
-     * (return null), supaya tidak membuat variant baru.
+     * Sync one parent Property from its Guesty Multi-Unit (MTL) listing: capacity,
+     * currency and pricing. A Property whose guestyId is not an MTL listing is skipped
+     * (returns null), so no new variant is created.
      */
     public function syncParent(Property $property): ?Property
     {
@@ -63,7 +63,7 @@ class GuestyVariantSyncService
     }
 
     /**
-     * Sync semua variant yang punya guestyId, lalu Property induk Multi-Unit.
+     * Sync every variant with a guestyId, then the Multi-Unit parent Properties.
      *
      * @param callable|null $progress fn(PropertyVariant|Property $item, bool $ok, ?string $error)
      *
@@ -77,7 +77,7 @@ class GuestyVariantSyncService
             ->when($ids, fn($q) => $q->whereIn('id', $ids))
             ->orderBy('id');
 
-        // Property induk Multi-Unit (MTL) hanya ikut ketika sync semua (tanpa $ids)
+        // Multi-Unit (MTL) parent Properties are only synced by a full sync (no $ids)
         $parents = $ids ? null : Property::query()
             ->whereNotNull('guestyId')
             ->where('guestyId', '!=', '')
@@ -109,7 +109,7 @@ class GuestyVariantSyncService
                     $result['synced']++;
                     $progress && $progress($property, true, null);
                 } else {
-                    // guestyId bukan listing Multi-Unit: tidak ada yang di-sync, tidak dihitung
+                    // guestyId is not a Multi-Unit listing: nothing synced, not counted
                     $result['total']--;
                 }
             } catch (\Throwable $e) {

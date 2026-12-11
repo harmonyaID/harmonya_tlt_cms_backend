@@ -8,15 +8,14 @@ use App\Models\Property\PropertyVariant;
 use App\Models\Setting\Setting;
 use App\Parser\Property\PropertyTagParser;
 use App\Parser\Property\PropertyVariantParser;
-use App\Services\Constant\Property\PropertyStatus;
 use Illuminate\Http\Request;
 
 class PropertyVariantController extends Controller
 {
     public function get(Request $request)
     {
-        $request->merge(['statusId' => PropertyStatus::ACTIVE_ID]);
-
+        // publiclyVisible(): active and not a Guesty sub-unit (a statusId sent by the
+        // client can only narrow it down, never show inactive variants)
         $properties = PropertyVariant::filter($request)
             ->publiclyVisible()
             ->with(['parent', 'type', 'photos', 'addresses', 'features', 'tags', 'seo'])

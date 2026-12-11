@@ -31,11 +31,11 @@ class TltReviewRequest extends FormRequest
             'review' => 'required|string',
             'isActive' => 'required|boolean',
 
-            // multiple photo upload, contoh field: photos[]
+            // multiple photo upload, e.g. field: photos[]
             'photos' => 'nullable|array',
             'photos.*' => 'image|mimes:jpg,jpeg,png,webp|max:2048',
 
-            // dipakai khusus saat update, untuk hapus foto tertentu
+            // only used on update, to delete specific photos
             'deletePhotoIds' => 'nullable|array',
             'deletePhotoIds.*' => 'integer|exists:tlt_review_photos,id',
         ];

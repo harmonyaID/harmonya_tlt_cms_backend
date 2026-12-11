@@ -24,7 +24,7 @@ class SitemapManager
     }
 
     /**
-     * Link sitemap.xml di BE (ikut route publik).
+     * sitemap.xml link on the BE (public route).
      */
     public static function link(): string
     {
@@ -47,7 +47,7 @@ class SitemapManager
     }
 
     /**
-     * Scan sekarang (sinkron). Dipakai oleh job dan command.
+     * Scans now (synchronous). Used by the job and the command.
      */
     public static function generate(?string $url = null, ?int $maxPages = null): array
     {
@@ -72,9 +72,9 @@ class SitemapManager
     }
 
     /**
-     * Path halaman yang tidak ditemukan lewat link (card di FE dimuat lewat JavaScript),
-     * diambil dari database + daftar halaman statis di config. Kandidat saja: crawler
-     * memverifikasi ke situs, jadi yang 404 / noindex di FE tidak masuk sitemap.
+     * Paths of pages not reachable through links (FE cards are loaded by JavaScript),
+     * taken from the database + the static pages in config. Candidates only: the crawler
+     * checks them on the site, so FE 404 / noindex pages stay out of the sitemap.
      */
     public static function seedPaths(): array
     {
@@ -87,14 +87,14 @@ class SitemapManager
             }
         };
 
-        // /stay/{slug}: property & property variant aktif (sub-unit Guesty tidak tampil di website)
+        // /stay/{slug}: active property & property variant (Guesty sub-units are not on the website)
         $variants = PropertyVariant::publiclyVisible()->with('seo')->get();
         $properties = Property::where('statusId', PropertyStatus::ACTIVE_ID)->with('seo')->get();
 
         $variants->concat($properties)
             ->each(fn ($item) => $add('property_path', '/stay', optional($item->seo)->slug));
 
-        // /offers/{slug}: offer aktif yang sedang berjalan
+        // /offers/{slug}: active offers that are running
         Offer::where('isActive', true)->running()->get(['id', 'slug'])
             ->each(fn ($offer) => $add('offer_path', '/offers', $offer->slug));
 
@@ -102,7 +102,7 @@ class SitemapManager
         ExperienceArea::with('seo')->get()
             ->each(fn ($area) => $add('neighbourhood_path', '/neighbourhood', optional($area->seo)->slug));
 
-        // /blog/{slug}: blog yang tampil di website
+        // /blog/{slug}: blogs shown on the website
         Blog::publiclyListed()->get(['blogs.id', 'blogs.slug'])
             ->each(fn ($blog) => $add('blog_path', '/blog', $blog->slug));
 
@@ -114,7 +114,7 @@ class SitemapManager
     }
 
     /**
-     * Antrekan scan di background. Return false kalau sudah ada yang menunggu / berjalan.
+     * Queues a background scan. Returns false when one is already waiting / running.
      */
     public static function queue(int $delaySeconds = 0): bool
     {
@@ -122,7 +122,7 @@ class SitemapManager
             return false;
         }
 
-        // debounce: banyak perubahan beruntun cukup memicu satu scan
+        // debounce: many changes in a row trigger only one scan
         if (!Cache::add(self::PENDING_KEY, true, $delaySeconds + 600)) {
             return false;
         }

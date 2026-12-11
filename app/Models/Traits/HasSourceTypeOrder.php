@@ -2,7 +2,8 @@
 
 namespace App\Models\Traits;
 
-use App\Services\Constant\Property\PropertySourceType;
+use App\Models\Property\PropertySourceType as SourceTypeModel;
+use App\Services\Constant\Property\PropertySourceType as SourceTypeName;
 
 /**
  * List order by source: Guesty first, then Bookeasy, then the rest.
@@ -13,14 +14,15 @@ trait HasSourceTypeOrder
     public function scopeOrderBySourceType($query)
     {
         $column = $this->qualifyColumn('sourceTypeId');
+        $sourceTypes = (new SourceTypeModel())->getTable();
 
         return $query->orderByRaw(
-            "CASE (SELECT LOWER(st.name) FROM property_source_types st WHERE st.id = {$column})
+            "CASE (SELECT LOWER(st.name) FROM {$sourceTypes} st WHERE st.id = {$column})
                 WHEN ? THEN 0
                 WHEN ? THEN 1
                 ELSE 2
             END",
-            [strtolower(PropertySourceType::GUESTY), strtolower(PropertySourceType::BOOKEASY)]
+            [strtolower(SourceTypeName::GUESTY), strtolower(SourceTypeName::BOOKEASY)]
         );
     }
 }
