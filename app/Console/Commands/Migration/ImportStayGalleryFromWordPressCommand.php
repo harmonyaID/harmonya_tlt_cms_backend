@@ -4,6 +4,7 @@ namespace App\Console\Commands\Migration;
 
 use App\Services\WordPress\WordPressCsvReader;
 use App\Services\WordPress\WordPressStayImporter;
+use App\Console\Concerns\CleansPathArgument;
 use Illuminate\Console\Command;
 
 /**
@@ -17,6 +18,8 @@ use Illuminate\Console\Command;
  */
 class ImportStayGalleryFromWordPressCommand extends Command
 {
+    use CleansPathArgument;
+
     protected $signature = 'wp-import:stay-gallery
         {csv? : Path of the "Select Portfolio Export" CSV with the Type column (default: public/migration/wordpress/select-portfolio-export.csv)}
         {--images= : Folder with photo files to use before downloading (default: public/migration/wordpress/images)}
@@ -27,14 +30,14 @@ class ImportStayGalleryFromWordPressCommand extends Command
 
     public function handle(WordPressCsvReader $reader, WordPressStayImporter $importer)
     {
-        $path = trim((string) $this->argument('csv'), " \t\"'“”‘’") ?: public_path('migration/wordpress/select-portfolio-export.csv');
+        $path = $this->cleanPath($this->argument('csv')) ?: public_path('migration/wordpress/select-portfolio-export.csv');
 
         if (!is_file($path)) {
             $this->error("File not found: {$path}");
             return self::FAILURE;
         }
 
-        $imageDir = $this->option('images') ?: public_path('migration/wordpress/images');
+        $imageDir = $this->cleanPath($this->option('images')) ?: public_path('migration/wordpress/images');
         $only = $this->option('only');
         $dryRun = (bool) $this->option('dry-run');
 

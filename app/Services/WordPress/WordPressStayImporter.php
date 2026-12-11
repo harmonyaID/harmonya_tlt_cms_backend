@@ -117,7 +117,7 @@ class WordPressStayImporter
             throw new \InvalidArgumentException('Row ' . ($row['ID'] ?? '?') . ' is not a Stay.');
         }
 
-        return DB::transaction(function () use ($row, $target, $imageDir, $download) {
+        $property = DB::transaction(function () use ($row, $target) {
             $name = $this->name($row);
             $price = $this->price($row['Title'] ?? '');
 
@@ -150,13 +150,19 @@ class WordPressStayImporter
                 ]);
             }
 
-            $this->syncPhotos($property, $row, $imageDir, $download);
             $this->syncSeo($property, $name, $row);
 
             $this->existingNames[$this->nameKey($name)][] = "Property #{$property->id} \"{$name}\"";
 
             return $property;
         });
+
+        // Photos (WordPress page + downloads) run after the transaction, so slow
+        // requests never keep it (and its locks) open. A failed photo is only
+        // reported as missing; wp-import:stay-gallery can add it later.
+        $this->syncPhotos($property, $row, $imageDir, $download);
+
+        return $property;
     }
 
     /**

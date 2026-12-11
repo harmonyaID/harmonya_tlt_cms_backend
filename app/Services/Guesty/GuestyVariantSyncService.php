@@ -77,14 +77,17 @@ class GuestyVariantSyncService
             ->when($ids, fn($q) => $q->whereIn('id', $ids))
             ->orderBy('id');
 
-        // Property induk Multi-Unit (MTL) hanya ikut ketika sync semua
-        $parents = Property::query()
+        // Property induk Multi-Unit (MTL) hanya ikut ketika sync semua (tanpa $ids)
+        $parents = $ids ? null : Property::query()
             ->whereNotNull('guestyId')
             ->where('guestyId', '!=', '')
-            ->when($ids, fn($q) => $q->whereRaw('1 = 0'))
             ->orderBy('id');
 
-        $result = ['total' => (clone $query)->count() + (clone $parents)->count(), 'synced' => 0, 'failed' => 0];
+        $result = [
+            'total' => (clone $query)->count() + ($parents ? (clone $parents)->count() : 0),
+            'synced' => 0,
+            'failed' => 0,
+        ];
 
         $query->each(function (PropertyVariant $variant) use (&$result, $withPhotos, $progress) {
             try {
@@ -100,11 +103,15 @@ class GuestyVariantSyncService
             Cache::put(self::STATUS_KEY, ['running' => true] + $result, 3600);
         });
 
-        $parents->each(function (Property $property) use (&$result, $progress) {
+        $parents?->each(function (Property $property) use (&$result, $progress) {
             try {
-                $this->syncParent($property);
-                $result['synced']++;
-                $progress && $progress($property, true, null);
+                if ($this->syncParent($property)) {
+                    $result['synced']++;
+                    $progress && $progress($property, true, null);
+                } else {
+                    // guestyId bukan listing Multi-Unit: tidak ada yang di-sync, tidak dihitung
+                    $result['total']--;
+                }
             } catch (\Throwable $e) {
                 $result['failed']++;
                 report($e);
