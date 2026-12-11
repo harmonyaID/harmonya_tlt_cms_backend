@@ -56,6 +56,7 @@ class IslandGuideParser extends BaseParser
             'area' => optional($data->area)->only('id', 'name'),
             'name' => $data->name,
             'openHours' => $data->openHours,
+            'description' => $data->description,
             'thumbnail' => $data->thumbnailUrl(),
             'whatsapp' => $data->whatsapp,
             'instagram' => $data->instagram,
