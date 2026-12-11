@@ -48,6 +48,9 @@ class ExperienceAreaRequest extends FormRequest
 
             'blogIds' => 'nullable|array',
             'blogIds.*' => 'integer|exists:blogs,id',
+
+            'tagIds' => 'nullable|array',
+            'tagIds.*' => 'integer|exists:experience_tags,id',
         ];
     }
 
