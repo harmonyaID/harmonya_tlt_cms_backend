@@ -52,7 +52,7 @@ class PropertyVariantAlgo
     {
         try {
             DB::transaction(function () use ($request) {
-                $data = $request->except($this->nestedKeys);
+                $data = $request->except([...$this->nestedKeys, 'guestyNickname']); // guestyNickname only comes from Guesty
                 $data['statusId'] = $data['statusId'] ?? PropertyStatus::ACTIVE_ID;
 
                 if ($request->hasFile('floorplanImage')) {
@@ -91,7 +91,7 @@ class PropertyVariantAlgo
     {
         try {
             DB::transaction(function () use ($request) {
-                $data = $request->except($this->nestedKeys);
+                $data = $request->except([...$this->nestedKeys, 'guestyNickname']); // guestyNickname only comes from Guesty
                 $data['statusId'] = $data['statusId'] ?? PropertyStatus::ACTIVE_ID;
 
                 if ($request->hasFile('floorplanImage')) {

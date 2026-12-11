@@ -16,6 +16,7 @@ use App\Models\Property\PropertyRoomType;
 use App\Models\Property\PropertyTag;
 use App\Models\Property\PropertySourceType;
 use App\Models\Property\PropertyType;
+use App\Models\Property\PropertyPricing;
 use App\Models\SEO\ContentSeo;
 use App\Models\Setting\SettingAmenity;
 use App\Models\Setting\SettingPropertyFeature;
@@ -51,9 +52,16 @@ class GuestyPropertyImporter
 
     /**
      * Import Guesty listing.
+     *
+     * A Multi-Unit listing (MTL) becomes the parent Property, not a variant:
+     * its sub-units (MTL_CHILD) are the variants.
      */
-    public function import(array $listing): PropertyVariant
+    public function import(array $listing): PropertyVariant|Property
     {
+        if (($listing['type'] ?? null) === 'MTL') {
+            return $this->importMultiUnitParent($listing);
+        }
+
         // Every Guesty API call runs before the database transaction, so a slow
         // or failing request never keeps the transaction (and its locks) open.
         $spaces = $this->fetchSpaces($listing);
@@ -90,6 +98,9 @@ class GuestyPropertyImporter
                     'nickname' => $listing['title']
                         ?? $listing['nickname']
                         ?? 'Untitled',
+
+                    // Guesty's internal name, e.g. "Gecko - Bungalow (1)" (read only)
+                    'guestyNickname' => $listing['nickname'] ?? null,
 
                     'propertyTypeId' => $this->resolvePropertyTypeId(
                         $listing['propertyType'] ?? null
@@ -485,41 +496,88 @@ class GuestyPropertyImporter
         PropertyVariant $property,
         array $listing
     ): void {
+        PropertyVariantPricing::updateOrCreate(
+            ['propertyVariantId' => $property->id],
+            $this->pricingAttributes($listing)
+        );
+    }
+
+    /**
+     * Pricing columns (same for variant and parent Property) from a Guesty listing.
+     */
+    private function pricingAttributes(array $listing): array
+    {
         $prices = $listing['prices'] ?? [];
 
         $cleaningFeeValue = $listing['financials']['cleaningFee']['value']
             ?? null;
 
-        PropertyVariantPricing::updateOrCreate(
-            ['propertyVariantId' => $property->id],
-            [
-                'weekdayBasePrice' => $prices['basePrice'] ?? null,
+        return [
+            'weekdayBasePrice' => $prices['basePrice'] ?? null,
 
-                'weekendBasePrice' => $prices['weekendBasePrice'] ?? null,
+            'weekendBasePrice' => $prices['weekendBasePrice'] ?? null,
 
-                'rateStrategy' => $listing['yieldManagement']['rateStrategy']['name']
-                    ?? null,
+            'rateStrategy' => $listing['yieldManagement']['rateStrategy']['name']
+                ?? null,
 
-                'cleaningFee' => $prices['cleaningFee']
-                    ?? ($cleaningFeeValue['formula'] ?? null),
+            'cleaningFee' => $prices['cleaningFee']
+                ?? ($cleaningFeeValue['formula'] ?? null),
 
-                'cleaningFeeTypeId' => $this->mapCleaningFeeType(
-                    $cleaningFeeValue['multiplier'] ?? null
-                ),
+            'cleaningFeeTypeId' => $this->mapCleaningFeeType(
+                $cleaningFeeValue['multiplier'] ?? null
+            ),
 
-                'extraPersonFee' => $prices['extraPersonFee'] ?? null,
+            'extraPersonFee' => $prices['extraPersonFee'] ?? null,
 
-                'securityDepositFee' => $prices['securityDepositFee'] ?? null,
+            'securityDepositFee' => $prices['securityDepositFee'] ?? null,
 
-                'weeklyDiscount' => isset($prices['weeklyPriceFactor'])
-                    ? round((1 - $prices['weeklyPriceFactor']) * 100, 2)
-                    : 0,
+            'weeklyDiscount' => isset($prices['weeklyPriceFactor'])
+                ? round((1 - $prices['weeklyPriceFactor']) * 100, 2)
+                : 0,
 
-                'monthlyDiscount' => isset($prices['monthlyPriceFactor'])
-                    ? round((1 - $prices['monthlyPriceFactor']) * 100, 2)
-                    : 0,
-            ]
-        );
+            'monthlyDiscount' => isset($prices['monthlyPriceFactor'])
+                ? round((1 - $prices['monthlyPriceFactor']) * 100, 2)
+                : 0,
+        ];
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Multi-Unit parent (MTL)
+    |--------------------------------------------------------------------------
+    */
+
+    /**
+     * Guesty MULTI-UNIT listing => parent Property (found by guestyId, adopted by
+     * name, or created). Fills what the website shows for it: guest capacity,
+     * currency and pricing. Name, status, SEO and content stay as the admin set them.
+     */
+    private function importMultiUnitParent(array $listing): Property
+    {
+        $name = trim((string) ($listing['title'] ?? $listing['nickname'] ?? ''));
+
+        return DB::transaction(function () use ($listing, $name) {
+            $parent = $this->findOrCreateGuestyParent($listing['_id'], $name, $listing);
+
+            if (!$parent) {
+                throw new \RuntimeException('Multi-Unit listing ' . ($listing['_id'] ?? '?') . ' has no title.');
+            }
+
+            $parent->update([
+                'unitTypeId' => PropertyUnitType::MULTI_UNIT_ID,
+                'occupancy' => $listing['accommodates'] ?? $parent->occupancy,
+                'currency' => $listing['prices']['currency'] ?? $parent->currency,
+            ]);
+
+            PropertyPricing::updateOrCreate(
+                ['propertyId' => $parent->id],
+                $this->pricingAttributes($listing)
+            );
+
+            $this->parentCache['g:' . $listing['_id']] = $parent;
+
+            return $parent;
+        });
     }
 
     /*
@@ -998,7 +1056,9 @@ class GuestyPropertyImporter
     private function mapUnitType(string $type): int
     {
         return match ($type) {
-            'MTL', 'MTL_CHILD' => PropertyUnitType::MULTI_UNIT_ID,
+            // Guesty MULTI-UNIT (parent) / SUB-UNIT (one room of it)
+            'MTL' => PropertyUnitType::MULTI_UNIT_ID,
+            'MTL_CHILD' => PropertyUnitType::SUB_UNIT_ID,
             default => PropertyUnitType::SINGLE_UNIT_ID,
         };
     }

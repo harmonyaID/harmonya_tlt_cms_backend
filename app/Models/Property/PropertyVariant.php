@@ -10,6 +10,7 @@ use App\Models\Traits\HasDateRangeFilter;
 use App\Models\Traits\HasFeatureValue;
 use App\Models\Traits\HasMultiValueFilter;
 use App\Models\Traits\HasSeoSlugScope;
+use App\Models\Traits\HasSourceTypeOrder;
 use App\Parser\Property\PropertyVariantParser;
 use App\Services\Constant\Storage\PathConstant;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,6 +21,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class PropertyVariant extends BaseModel
 {
+    use HasSourceTypeOrder;
     use SoftDeletes;
     use HasDateRangeFilter;
     use HasFeatureValue;
@@ -154,6 +156,7 @@ class PropertyVariant extends BaseModel
             if ($request->has('search') && strlen($request->search) > 1) {
                 $query->where(function ($search) use ($request) {
                     $search->where('nickname', 'LIKE', "%$request->search%")
+                        ->orWhere('guestyNickname', 'LIKE', "%$request->search%")
                         ->orWhere('guestyId', $request->search);
                 });
             }
@@ -229,7 +232,7 @@ class PropertyVariant extends BaseModel
             }
 
             $this->applyDateRangeFilter($query, $request);
-        })->orderBy('id', 'DESC');
+        })->orderBySourceType()->orderBy('id', 'DESC'); // Guesty first, Bookeasy below
     }
 
     private function applyFeatureFilter($query, $request, string $exactParam, string $minParam, string $featureName): void

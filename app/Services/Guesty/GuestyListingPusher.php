@@ -44,7 +44,9 @@ class GuestyListingPusher
 
         return array_filter([
             'title' => $description?->title ?: $property->nickname,
-            'nickname' => $property->nickname,
+            // nickname is not sent: it is Guesty's internal name ("Gecko - Bungalow (1)")
+            // and our nickname holds the guest-facing title, so pushing it would
+            // overwrite the name every unit has in Guesty.
             'propertyType' => $property->type?->name,
             'roomType' => $property->roomType,
             'accommodates' => $property->occupancy,

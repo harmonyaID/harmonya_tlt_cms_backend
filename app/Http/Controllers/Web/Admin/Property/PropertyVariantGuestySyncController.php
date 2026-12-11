@@ -52,7 +52,7 @@ class PropertyVariantGuestySyncController extends Controller
         set_time_limit(120);
 
         try {
-            $variant = $service->syncVariant($variant, $request->boolean('photos'));
+            $service->syncVariant($variant, $request->boolean('photos'));
         } catch (\Throwable $e) {
             report($e);
             error(502, 'Gagal sync dari Guesty: ' . $e->getMessage());
