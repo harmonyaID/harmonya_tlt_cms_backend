@@ -6,11 +6,13 @@ use App\Models\BaseModel;
 use App\Models\Blog\Blog;
 use App\Models\Property\Property;
 use App\Models\SEO\ContentSeo;
+use App\Models\Traits\HasMultiValueFilter;
 use App\Models\Traits\HasSeoSlugScope;
 use App\Parser\Experience\ExperienceAreaParser;
 use App\Services\Constant\Property\PropertyStatus;
 use App\Services\Constant\Storage\PathConstant;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 
@@ -18,6 +20,7 @@ class ExperienceArea extends BaseModel
 {
     use SoftDeletes;
     use HasSeoSlugScope;
+    use HasMultiValueFilter;
 
     protected $table = 'experience_areas';
     protected $guarded = ['id'];
@@ -51,6 +54,16 @@ class ExperienceArea extends BaseModel
     public function type(): BelongsTo
     {
         return $this->belongsTo(ExperienceType::class, 'experienceTypeId');
+    }
+
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            ExperienceTag::class,
+            'experience_area_tag',
+            'experienceAreaId',
+            'tagId'
+        );
     }
 
     public function getExperienceSection1Data()
@@ -116,6 +129,14 @@ class ExperienceArea extends BaseModel
                     'experienceTypeId',
                     $request->experienceTypeId
                 );
+            }
+
+            // tagIds=1,2 or tagIds[]=1: areas with any of these tags
+            if ($request->has('tagIds') && $request->tagIds) {
+                $query->whereHas('tags', fn ($tag) => $tag->whereIn(
+                    'experience_tags.id',
+                    $this->toValueArray($request->tagIds)
+                ));
             }
         });
 

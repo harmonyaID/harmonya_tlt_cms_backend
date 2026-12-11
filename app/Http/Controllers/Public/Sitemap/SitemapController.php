@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Storage;
 class SitemapController extends Controller
 {
     /**
-     * Getter: link sitemap.xml + info generate terakhir.
+     * Getter: sitemap.xml link + info about the last generate.
      */
     public function get()
     {
@@ -19,7 +19,7 @@ class SitemapController extends Controller
     }
 
     /**
-     * Isi sitemap.xml hasil scan.
+     * Content of the scanned sitemap.xml.
      */
     public function xml()
     {
@@ -32,9 +32,9 @@ class SitemapController extends Controller
     }
 
     /**
-     * FE meminta sitemap dibuat/diperbarui. Scan jalan di background (queue),
-     * respons langsung berisi link sitemap. Url yang discan selalu websiteUrl
-     * dari website configuration, bukan dari request.
+     * FE asks for the sitemap to be (re)generated. The scan runs in the background (queue),
+     * the response holds the sitemap link right away. The scanned url is always websiteUrl
+     * from the website configuration, never from the request.
      */
     public function generate(Request $request)
     {

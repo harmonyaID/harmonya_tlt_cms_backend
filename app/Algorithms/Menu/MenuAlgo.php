@@ -65,13 +65,13 @@ class MenuAlgo
                 ]);
 
                 if ($request->has('items') && is_array($request->items)) {
-                    // simpan nama file gambar lama agar bisa dipertahankan bila URL-nya dikirim balik
+                    // keep the old image file names so they can be kept when their URL is sent back
                     $this->existingImages = MenuItem::where('menuId', $this->menu->id)
                         ->whereNotNull('featuredImage')
                         ->pluck('featuredImage')
                         ->all();
 
-                    // hapus semua item lama lalu sync ulang
+                    // delete every old item, then sync again
                     MenuItem::where('menuId', $this->menu->id)->delete();
                     $this->syncItems($request->items, 0, $request, 'items');
                 }
@@ -131,7 +131,7 @@ class MenuAlgo
                 $menuItem->featuredImage = $this->uploadImage($imageFile, $menuItem);
                 $menuItem->save();
             } elseif (!empty($item['featuredImage']) && is_string($item['featuredImage'])) {
-                // URL gambar lama dikirim balik: pertahankan jika memang milik menu ini
+                // old image URL sent back: keep it when it belongs to this menu
                 $filename = basename(parse_url($item['featuredImage'], PHP_URL_PATH) ?: '');
                 if ($filename && in_array($filename, $this->existingImages, true)) {
                     $menuItem->featuredImage = $filename;
@@ -139,7 +139,7 @@ class MenuAlgo
                 }
             }
 
-            // rekursif untuk children
+            // recursive for children
             if (!empty($item['children']) && is_array($item['children'])) {
                 $this->syncItems($item['children'], $menuItem->id, $request, "{$itemPath}.children");
             }

@@ -9,14 +9,14 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Crawl website (frontend) mulai dari satu URL, ikuti link internal, lalu
- * hasilnya ditulis menjadi sitemap.xml.
+ * Crawls the website (frontend) from one URL, follows internal links, then
+ * writes the result as sitemap.xml.
  *
- * Karena yang dibaca adalah halaman yang benar-benar tayang, halaman draft /
- * dihapus / noindex otomatis tidak ikut begitu crawl diulang.
+ * Because it reads the pages that are really published, draft /
+ * deleted / noindex pages drop out on the next crawl.
  *
- * Catatan: crawler membaca HTML dari server. Halaman yang link-nya baru muncul
- * lewat JavaScript di browser (client-side rendering murni) tidak akan terbaca.
+ * Note: the crawler reads the HTML from the server. Pages whose links only appear
+ * through JavaScript in the browser (pure client-side rendering) are not found.
  */
 class SitemapCrawler
 {
@@ -31,7 +31,7 @@ class SitemapCrawler
     private string $scheme;
     private string $host;
 
-    /** Teks halaman 404 FE (diambil dari URL acak), untuk mengenali soft 404. */
+    /** Text of the FE 404 page (from a random URL), to recognise a soft 404. */
     private ?string $notFoundFingerprint = null;
 
     public function __construct(
@@ -60,8 +60,8 @@ class SitemapCrawler
         $queue = [[$start, 0]];
         $seen = [$start => true];
 
-        // URL tambahan (mis. dari database) untuk halaman yang tidak punya link di HTML.
-        // Tetap diverifikasi ke situs: yang tidak ada (404) / noindex tidak dimasukkan.
+        // Extra URLs (e.g. from the database) for pages without a link in the HTML.
+        // Still checked on the site: missing (404) / noindex pages are left out.
         $seeds = [];
         foreach ($this->seedPaths as $path) {
             $seed = $this->resolve($path, $start);
@@ -105,9 +105,9 @@ class SitemapCrawler
 
                 $xpath = new DOMXPath($dom);
 
-                // soft 404: FE membalas 200 (bukan 404) untuk path yang tidak ada.
-                // Saat diakses bersamaan FE bisa membalas halaman 404 untuk halaman yang ada,
-                // jadi dicek ulang sekali secara terpisah sebelum dibuang.
+                // soft 404: the FE answers 200 (not 404) for a path that does not exist.
+                // Under concurrent requests the FE can answer its 404 page for a real page,
+                // so it is fetched once more on its own before it is dropped.
                 if ($this->isNotFound($xpath)) {
                     $retry = $this->fetchAlone($url);
                     if (!$retry || $this->isNotFound($retry[1])) {
@@ -118,7 +118,7 @@ class SitemapCrawler
                     [$response, $xpath] = $retry;
                 }
 
-                // link tetap diikuti walau halaman ini noindex, tapi halamannya tidak dimasukkan
+                // links are still followed on a noindex page, but the page itself is left out
                 if ($this->isNoindex($xpath)) {
                     $skipped++;
                 } else {
@@ -179,7 +179,7 @@ class SitemapCrawler
     }
 
     /**
-     * Ambil teks halaman 404 FE dari path acak yang pasti tidak ada.
+     * Reads the FE 404 page text from a random path that cannot exist.
      */
     private function probeNotFound(string $start): ?string
     {
@@ -192,7 +192,7 @@ class SitemapCrawler
             return null;
         }
 
-        // FE yang membalas 404 dengan benar tidak butuh fingerprint
+        // an FE that answers a real 404 needs no fingerprint
         if (!$response->successful() || !$this->isHtml($response)) {
             return null;
         }
@@ -238,7 +238,7 @@ class SitemapCrawler
     }
 
     /**
-     * Teks yang terlihat di <body> (tanpa script/style), spasi dirapikan.
+     * Visible text of <body> (no script/style), whitespace collapsed.
      */
     private function visibleText(DOMXPath $xpath): string
     {
@@ -262,7 +262,7 @@ class SitemapCrawler
     }
 
     /**
-     * Pakai <link rel="canonical"> bila ada dan masih di host yang sama.
+     * Uses <link rel="canonical"> when present and on the same host.
      */
     private function canonical(DOMXPath $xpath, string $url): string
     {
@@ -289,7 +289,7 @@ class SitemapCrawler
     }
 
     /**
-     * Ubah href menjadi URL absolut yang bersih, atau null kalau bukan halaman internal.
+     * Turns an href into a clean absolute URL, or null when it is not an internal page.
      */
     private function resolve(string $href, string $current): ?string
     {
@@ -326,7 +326,7 @@ class SitemapCrawler
     }
 
     /**
-     * Buang fragment dan query, rapikan path, hapus trailing slash (kecuali root).
+     * Drops fragment and query, tidies the path, removes the trailing slash (except root).
      */
     private function normalize(string $url, string $fallback): string
     {

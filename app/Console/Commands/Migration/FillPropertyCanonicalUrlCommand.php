@@ -46,7 +46,7 @@ class FillPropertyCanonicalUrlCommand extends Command
 
                     $current = $seo->canonicalUrl;
 
-                    // canonical diisi manual (bukan pola .../stay/{slug}) tidak pernah disentuh
+                    // a manual canonical (not the .../stay/{slug} pattern) is never touched
                     $isAuto = $current && Str::endsWith(rtrim($current, '/'), $suffix . ltrim($seo->slug, '/'));
 
                     if ($current && !($force && $isAuto)) {

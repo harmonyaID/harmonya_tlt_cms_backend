@@ -117,7 +117,7 @@ class WordPressStayImporter
             throw new \InvalidArgumentException('Row ' . ($row['ID'] ?? '?') . ' is not a Stay.');
         }
 
-        return DB::transaction(function () use ($row, $target, $imageDir, $download) {
+        $property = DB::transaction(function () use ($row, $target) {
             $name = $this->name($row);
             $price = $this->price($row['Title'] ?? '');
 
@@ -150,37 +150,59 @@ class WordPressStayImporter
                 ]);
             }
 
-            $this->syncPhotos($property, $row, $imageDir, $download);
             $this->syncSeo($property, $name, $row);
 
             $this->existingNames[$this->nameKey($name)][] = "Property #{$property->id} \"{$name}\"";
 
             return $property;
         });
+
+        // Photos (WordPress page + downloads) run after the transaction, so slow
+        // requests never keep it (and its locks) open. A failed photo is only
+        // reported as missing; wp-import:stay-gallery can add it later.
+        $this->syncPhotos($property, $row, $imageDir, $download);
+
+        return $property;
     }
 
-    private function syncPhotos(Property $property, array $row, ?string $imageDir, bool $download): void
+    /**
+     * Photos of the Property: the featured image, the post's images ("Image URL")
+     * and every slide of the page's Master Slider gallery (not in the CSV, read
+     * from the live WordPress page). Photos already on the Property are kept;
+     * only missing ones are added, after them. Returns the number added.
+     */
+    public function syncPhotos(Property $property, array $row, ?string $imageDir, bool $download): int
     {
         $images = array_map('trim', explode('|', (string) ($row['Image URL'] ?? '')));
         $titles = array_map('trim', explode('|', (string) ($row['Image Title'] ?? '')));
         $captions = array_combine($images, array_pad(array_slice($titles, 0, count($images)), count($images), null));
 
-        // featured image first, then the rest in WordPress order
+        // featured image first, then the rest in WordPress order, then the slider
         $urls = array_values(array_unique(array_filter(
-            array_merge([trim((string) ($row['Image Featured'] ?? ''))], $images),
+            array_merge([trim((string) ($row['Image Featured'] ?? ''))], $images, $this->sliderImageUrls($row)),
             fn ($url) => preg_match('#^https?://#i', $url)
         )));
 
         $wordpressId = (int) ($row['ID'] ?? 0);
+        $existing = $property->photos()->pluck('path')->all();
+        // new photos go after the ones already there
+        $order = $existing ? (int) $property->photos()->max('order') + 1 : 0;
+        $added = 0;
+        $seen = [];
 
-        foreach ($urls as $order => $url) {
+        foreach ($urls as $url) {
             $original = $this->fileName($url);
 
-            if (!$original) {
+            if (!$original || isset($seen[$original])) {
                 continue;
             }
 
+            $seen[$original] = true;
             $filename = "wp-{$wordpressId}-{$original}";
+
+            if (in_array($filename, $existing, true)) {
+                continue;
+            }
 
             if (!$this->placePhoto($filename, $original, $url, $imageDir, $download)) {
                 $this->missingPhotos[] = $original;
@@ -191,9 +213,69 @@ class WordPressStayImporter
                 'propertyId' => $property->id,
                 'path' => $filename,
                 'caption' => $this->decode($captions[$url] ?? null),
-                'order' => $order,
+                'order' => $order++,
             ]);
+
+            $added++;
         }
+
+        return $added;
+    }
+
+    /**
+     * Image URLs of the Master Slider gallery ([masterslider id="..."]) on the
+     * WordPress page of the row. The slides are kept by the slider plugin, not in
+     * the export, so they are read from the live page (each "ms-slide" holds the
+     * full image in data-src, the "-140x80" thumbnail is skipped).
+     */
+    public function sliderImageUrls(array $row): array
+    {
+        $page = trim((string) ($row['Permalink'] ?? ''));
+
+        if (!preg_match('#^https?://#i', $page) || !str_contains((string) ($row['Content'] ?? ''), '[masterslider')) {
+            return [];
+        }
+
+        try {
+            $response = Http::timeout(60)->connectTimeout(20)
+                ->withUserAgent('Mozilla/5.0 (compatible; TLT migration)')
+                ->retry(2, 3000, throw: false)
+                ->get($page);
+        } catch (\Throwable) {
+            return [];
+        }
+
+        if (!$response->successful()) {
+            return [];
+        }
+
+        $urls = [];
+
+        foreach (preg_split('/<div\s+class="ms-slide"/i', $response->body()) as $i => $slide) {
+            if ($i === 0) {
+                continue; // before the first slide
+            }
+
+            if (preg_match('/<img\b(?![^>]*\bms-thumb\b)[^>]*\bdata-src="([^"]+)"/i', $slide, $m)) {
+                $urls[] = html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            }
+        }
+
+        return array_values(array_unique($urls));
+    }
+
+    /** The Bookeasy Property imported from this row (same SEO slug), or null. */
+    public function importedProperty(array $row): ?Property
+    {
+        $slug = trim($row['Slug'] ?? '');
+
+        if ($slug === '') {
+            return null;
+        }
+
+        $id = ContentSeo::where('slug', $slug)->where('contentableType', Property::class)->value('contentableId');
+
+        return $id ? Property::find($id) : null;
     }
 
     private function syncSeo(Property $property, string $name, array $row): void

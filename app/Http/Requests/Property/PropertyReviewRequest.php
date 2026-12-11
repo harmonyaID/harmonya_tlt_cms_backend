@@ -35,7 +35,7 @@ class PropertyReviewRequest extends FormRequest
             'photos' => 'nullable|array',
             'photos.*' => 'image|mimes:jpg,jpeg,png,webp|max:2048',
 
-            // dipakai khusus saat update, untuk hapus foto tertentu
+            // only used on update, to delete specific photos
             'deletePhotoIds' => 'nullable|array',
             'deletePhotoIds.*' => 'integer|exists:property_review_photos,id',
         ];

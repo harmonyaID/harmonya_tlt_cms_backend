@@ -4,10 +4,13 @@ namespace App\Console\Commands\Migration;
 
 use App\Services\WordPress\WordPressBoatImporter;
 use App\Services\WordPress\WordPressCsvReader;
+use App\Console\Concerns\CleansPathArgument;
 use Illuminate\Console\Command;
 
 class ImportBoatsFromWordPressCommand extends Command
 {
+    use CleansPathArgument;
+
     protected $signature = 'wp-import:boats
         {csv? : Path to the "Pages Export" CSV (default: public/migration/wordpress/pages-export.csv)}
         {--images= : Folder with the thumbnail files (default: public/migration/wordpress/images)}
@@ -82,13 +85,5 @@ class ImportBoatsFromWordPressCommand extends Command
         $this->info(($dryRun ? 'Dry run. Would import: ' : 'Done. Imported/updated: ') . "{$imported}, Skipped (not a Boat): {$skipped}, Failed: {$failed}");
 
         return $failed > 0 ? self::FAILURE : self::SUCCESS;
-    }
-
-    /** Strips quotes left in a path, e.g. the curly quotes “...” a chat app puts in a pasted command. */
-    private function cleanPath(?string $path): ?string
-    {
-        $path = preg_replace('/^[\s"\'“”‘’]+|[\s"\'“”‘’]+$/u', '', (string) $path);
-
-        return $path === '' ? null : $path;
     }
 }
