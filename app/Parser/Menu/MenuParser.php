@@ -57,6 +57,7 @@ class MenuParser extends BaseParser
             'type' => MenuItemType::idName($item->typeId),
             'description' => $item->description,
             'featuredImage' => $item->featuredImageUrl(),
+            'imageContent' => $item->imageContent,
             'children' => $children,
         ];
     }

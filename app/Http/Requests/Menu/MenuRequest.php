@@ -23,6 +23,7 @@ class MenuRequest extends FormRequest
             'items.*.menuParent' => 'nullable|integer',
             'items.*.typeId' => 'nullable|integer|in:1,2',
             'items.*.description' => 'nullable|string',
+            'items.*.imageContent' => 'nullable|string',
             'items.*.featuredImage' => $this->featuredImageRules(),
 
             'items.*.children' => 'nullable|array',
@@ -31,6 +32,7 @@ class MenuRequest extends FormRequest
             'items.*.children.*.menuOrder' => 'nullable|integer',
             'items.*.children.*.typeId' => 'nullable|integer|in:1,2',
             'items.*.children.*.description' => 'nullable|string',
+            'items.*.children.*.imageContent' => 'nullable|string',
             'items.*.children.*.featuredImage' => $this->featuredImageRules(),
         ];
     }
