@@ -124,6 +124,7 @@ class MenuAlgo
                 'menuOrder' => $item['menuOrder'] ?? $order + 1,
                 'typeId' => $item['typeId'] ?? MenuItemType::MENU_ID,
                 'description' => $item['description'] ?? null,
+                'imageContent' => $item['imageContent'] ?? null,
             ]);
 
             $imageFile = $request->file("{$itemPath}.featuredImage");
