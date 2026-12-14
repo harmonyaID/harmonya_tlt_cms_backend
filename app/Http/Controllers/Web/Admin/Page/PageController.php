@@ -22,7 +22,7 @@ class PageController extends Controller
             $this->middleware(function ($request, $next) {
                 has_permission_staff(AccessPermissionName::STAFF_PAGE_VIEW);
                 return $next($request);
-            })->only(['get', 'detail']);
+            })->only(['get', 'detail', 'byTemplate']);
 
             // CREATE
             $this->middleware(function ($request, $next) {
@@ -83,6 +83,25 @@ class PageController extends Controller
     public function detail($id)
     {
         $page = Page::with('seo', 'acf', 'createdBy')->find($id);
+        if (!$page) {
+            errPageGet();
+        }
+
+        return success(PageParser::first($page));
+    }
+
+    /**
+     * The first page using a template (e.g. "stay"), e.g. to preview a page
+     * with its template. ?locale= narrows it to one language.
+     */
+    public function byTemplate(Request $request, string $template)
+    {
+        $page = Page::where('template', $template)
+            ->when($request->filled('locale'), fn ($q) => $q->where('locale', $request->locale))
+            ->with('seo', 'acf', 'createdBy')
+            ->orderBy('id')
+            ->first();
+
         if (!$page) {
             errPageGet();
         }
