@@ -87,6 +87,7 @@ class PropertyVariantController extends Controller
             ->whereNotNull('property_variant_addresses.latitude')
             ->whereNotNull('property_variant_addresses.longitude')
             ->havingRaw("$haversine <= ?", [$radiusKm])
+            ->orderBySourceType() // Guesty first, Bookeasy below, each by distance
             ->orderBy('distanceKm')
             ->limit($limit)
             ->with(['type', 'photos', 'addresses', 'features'])

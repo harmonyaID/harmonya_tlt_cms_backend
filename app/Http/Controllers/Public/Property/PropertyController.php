@@ -84,6 +84,7 @@ class PropertyController extends Controller
             ->where('properties.id', '!=', $property->id)
             ->where('properties.statusId', PropertyStatus::ACTIVE_ID)
             ->where('nearby.distanceKm', '<=', $radiusKm)
+            ->orderBySourceType() // Guesty first, Bookeasy below, each by distance
             ->orderBy('nearby.distanceKm')
             ->limit($limit)
             ->with(Property::BRIEF_RELATIONS)
