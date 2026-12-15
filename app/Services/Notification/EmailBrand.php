@@ -60,7 +60,10 @@ class EmailBrand
         foreach ($items as $item) {
             $link = $item['link'] ?? null;
             $name = strtolower(trim(($item['key'] ?? '') ?: ($item['name'] ?? '')));
-            $network = collect(self::SOCIAL_ICONS)->first(fn ($n) => str_contains($name, $n) || str_contains(strtolower((string) $link), $n));
+            // Key/name decides the network; the link is only a fallback, so a TikTok
+            // item whose link mentions another network keeps the TikTok icon
+            $network = collect(self::SOCIAL_ICONS)->first(fn ($n) => str_contains($name, $n))
+                ?? collect(self::SOCIAL_ICONS)->first(fn ($n) => str_contains(strtolower((string) $link), $n));
 
             if ($link && $network) {
                 $social[] = ['name' => ucfirst($network), 'link' => $link, 'icon' => asset("images/email/{$network}.png")];
