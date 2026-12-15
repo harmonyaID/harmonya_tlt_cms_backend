@@ -26,7 +26,7 @@ class WebsiteInformationSeeder extends Seeder
                 ['title' => 'WhatsApp Sales', 'phone' => '+62811223344'],
             ],
             'fax' => null,
-            'whatsapp' => 'Sample Whatsapp',
+            'whatsapp' => '+61 478 928 925',
             'country' => 'ID',
             'postalCode' => '80361',
             'address' => 'Nusa Lembongan, Jl. Jungutbatu, Jungutbatu, Kec. Nusa Penida, Kabupaten Klungkung, Bali 80361',
