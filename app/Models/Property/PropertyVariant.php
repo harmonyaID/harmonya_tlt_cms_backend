@@ -152,15 +152,26 @@ class PropertyVariant extends BaseModel
         return asset('storage/' . PathConstant::IMAGES_PROPERTY_FLOORPLAN . $this->floorplanImage);
     }
     /**
-     * Variants the website may show: active, and not a Guesty sub-unit (one room of a
-     * multi-unit, which is shown through its parent Property).
+     * Variants the website may show: active, and of the Guesty sub-units (the rooms of
+     * one multi-unit) only one, like Guesty's booking engine shows a multi-unit once.
+     * Sub-units with the same parent and title are one group; the one with the lowest
+     * Guesty nickname (then id) represents it, e.g. "WHR Poolside Villa 1".
      */
     public function scopePubliclyVisible($query)
     {
+        $table = $this->getTable();
         $unitType = $this->qualifyColumn('unitTypeId');
 
         return $query->where($this->qualifyColumn('statusId'), PropertyStatus::ACTIVE_ID)
-            ->where(fn ($q) => $q->whereNull($unitType)->orWhere($unitType, '!=', PropertyUnitType::SUB_UNIT_ID));
+            ->where(fn ($q) => $q->whereNull($unitType)
+                ->orWhere($unitType, '!=', PropertyUnitType::SUB_UNIT_ID)
+                ->orWhereNotExists(fn ($first) => $first->from("$table as first_unit")
+                    ->where('first_unit.unitTypeId', PropertyUnitType::SUB_UNIT_ID)
+                    ->where('first_unit.statusId', PropertyStatus::ACTIVE_ID)
+                    ->whereNull('first_unit.' . self::DELETED_AT)
+                    ->whereColumn('first_unit.parentPropertyId', "$table.parentPropertyId")
+                    ->whereColumn('first_unit.nickname', "$table.nickname")
+                    ->whereRaw("(COALESCE(first_unit.guestyNickname, ''), first_unit.id) < (COALESCE($table.guestyNickname, ''), $table.id)")));
     }
 
     public function scopeFilter($query, $request)
