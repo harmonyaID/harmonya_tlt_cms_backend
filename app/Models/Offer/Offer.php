@@ -50,7 +50,8 @@ class Offer extends BaseModel
 
     public function properties(): BelongsToMany
     {
-        return $this->belongsToMany(Property::class, 'offer_property', 'offerId', 'propertyId');
+        return $this->belongsToMany(Property::class, 'offer_property', 'offerId', 'propertyId')
+            ->orderBySourceType(); // Guesty first, Bookeasy below
     }
 
     public function category(): BelongsTo
