@@ -16,7 +16,7 @@ class WebsiteInformationSeeder extends Seeder
 
         WebsiteInformation::create([
             'title' => 'The Lembongan Traveller',
-            'websiteUrl' => null,
+            'websiteUrl' => 'https://www.thelembongantraveller.com',
             'emails' => [
                 ['title' => 'RESERVATION', 'email' => 'holiday@thelembongantraveller.com'],
                 ['title' => 'Villa Management', 'email' => 'ceo@thelembongantraveller.com'],
