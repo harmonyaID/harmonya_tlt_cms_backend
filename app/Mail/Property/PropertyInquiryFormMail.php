@@ -23,8 +23,19 @@ class PropertyInquiryFormMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'New Property Inquiry - ' . $this->inquiryForm->name,
+            subject: $this->subjectLine(),
         );
+    }
+
+    /** "New Inquiry for White Horse Resort - Poolside Villa" (the variant, else the property). */
+    private function subjectLine(): string
+    {
+        $name = $this->inquiryForm->propertyVariant?->nickname
+            ?? $this->inquiryForm->property?->nickname;
+
+        return $name
+            ? 'New Inquiry for ' . $name
+            : 'New Property Inquiry - ' . $this->inquiryForm->name;
     }
 
     public function content(): Content

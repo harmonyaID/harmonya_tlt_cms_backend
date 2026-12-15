@@ -22,8 +22,8 @@ class TranslatorSeeder extends Seeder
     {
         $this->languages = Language::all();
 
-        Translation::truncate();
-
+        // No truncate: only missing keys are added, translations edited in the
+        // admin are kept (the seeder can run again safely).
         $this->createMainWebsiteTranslations(ContentPage::class, 'content_type');
 
     }
