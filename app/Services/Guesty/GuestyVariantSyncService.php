@@ -14,6 +14,9 @@ class GuestyVariantSyncService
 {
     const STATUS_KEY = 'guesty:variant-sync';
 
+    /** Held while a bulk sync runs, so only one runs at a time. */
+    const LOCK_KEY = 'guesty:variant-sync:lock';
+
     public function __construct(
         protected GuestyClient $client,
         protected GuestyPropertyImporter $importer
