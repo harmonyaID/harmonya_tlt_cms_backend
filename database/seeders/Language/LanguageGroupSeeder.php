@@ -5,7 +5,6 @@ namespace Database\Seeders\Language;
 use App\Models\Language\LanguageGroup;
 use App\Services\Constant\Language\LanguageGroupDefaultPath;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class LanguageGroupSeeder extends Seeder
 {
@@ -16,22 +15,10 @@ class LanguageGroupSeeder extends Seeder
      */
     public function run()
     {
-        LanguageGroup::truncate();
-        
-        $mainWebsites = LanguageGroupDefaultPath::MAIN_WEBSITE;
-        $mainWebsites = collect($mainWebsites)->values();
-
-        $collections = "";
-        foreach ($mainWebsites as $key => $mainWebsite) {
-
-            if ($key > 0) {
-                $collections .= ",";
-            }
-
-            $collections .= "('$mainWebsite')";
-
+        // No truncate: only missing groups are added, so the existing groups keep
+        // their ids (translations point to them) and the seeder can run again safely.
+        foreach (collect(LanguageGroupDefaultPath::MAIN_WEBSITE)->values()->unique() as $path) {
+            LanguageGroup::firstOrCreate(['path' => $path]);
         }
-
-        DB::insert("INSERT INTO `language_groups` (`path`) VALUES $collections");
     }
 }

@@ -14,8 +14,6 @@ class HomepageSeeder extends Seeder
      */
     public function run()
     {
-        Homepage::truncate();
-
         $contents = array(
             [
                 'value' => [
@@ -491,11 +489,13 @@ class HomepageSeeder extends Seeder
             ],
         );
 
+        // Only a locale without a homepage yet gets the default content: a homepage
+        // edited in the admin is never overwritten (the seeder can run again safely).
         foreach ($contents as $content) {
-            Homepage::create([
-                'value' => $content['value'],
-                'locale' => $content['locale'],
-            ]);
+            Homepage::firstOrCreate(
+                ['locale' => $content['locale']],
+                ['value' => $content['value']]
+            );
         }
     }
 }

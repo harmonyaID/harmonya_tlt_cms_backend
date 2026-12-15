@@ -23,8 +23,18 @@ class PropertyContactFormMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'New Property Booking Inquiry - ' . $this->contactForm->name,
+            subject: $this->subjectLine(),
         );
+    }
+
+    /** "New Inquiry for White Horse Resort" */
+    private function subjectLine(): string
+    {
+        $name = $this->contactForm->property?->nickname;
+
+        return $name
+            ? 'New Inquiry for ' . $name
+            : 'New Property Booking Inquiry - ' . $this->contactForm->name;
     }
 
     public function content(): Content
