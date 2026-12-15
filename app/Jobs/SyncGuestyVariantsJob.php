@@ -26,6 +26,9 @@ class SyncGuestyVariantsJob implements ShouldQueue
 
         Cache::put(GuestyVariantSyncService::STATUS_KEY,
             ['running' => false, 'finishedAt' => now()->toIso8601String()] + $result, 86400);
+
+        // done: the next "Sync All" can start right away
+        Cache::forget(GuestyVariantSyncService::LOCK_KEY);
     }
 
     public function failed(\Throwable $e): void
@@ -33,5 +36,7 @@ class SyncGuestyVariantsJob implements ShouldQueue
         Cache::put(GuestyVariantSyncService::STATUS_KEY,
             ['running' => false, 'total' => 0, 'synced' => 0, 'failed' => 0,
              'finishedAt' => now()->toIso8601String(), 'error' => $e->getMessage()], 86400);
+
+        Cache::forget(GuestyVariantSyncService::LOCK_KEY);
     }
 }
