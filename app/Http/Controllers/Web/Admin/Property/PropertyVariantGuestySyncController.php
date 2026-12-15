@@ -76,8 +76,13 @@ class PropertyVariantGuestySyncController extends Controller
             error(503, 'Guesty belum dikonfigurasi');
         }
 
+        // A lock left behind by a finished sync must not block a new one
+        if (!GuestyVariantSyncService::status()['running']) {
+            Cache::forget(GuestyVariantSyncService::LOCK_KEY);
+        }
+
         // one bulk sync at a time
-        if (!Cache::add('guesty:variant-sync:lock', true, 3600)) {
+        if (!Cache::add(GuestyVariantSyncService::LOCK_KEY, true, 3600)) {
             return success(['queued' => false] + GuestyVariantSyncService::status());
         }
 
@@ -98,7 +103,7 @@ class PropertyVariantGuestySyncController extends Controller
 
         // the lock is released when the job is done
         if (!$status['running']) {
-            Cache::forget('guesty:variant-sync:lock');
+            Cache::forget(GuestyVariantSyncService::LOCK_KEY);
         }
 
         return success($status);
