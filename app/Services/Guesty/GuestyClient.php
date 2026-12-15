@@ -4,6 +4,7 @@ namespace App\Services\Guesty;
 
 use App\Models\Setting\ApiConfiguration;
 use App\Models\Setting\GuestyAccessToken;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
@@ -117,12 +118,30 @@ class GuestyClient
         return $latest?->accessToken;
     }
 
+    /**
+     * The newest unexpired token whose value can still be decrypted. A token
+     * saved under another APP_KEY ("The MAC is invalid") is marked expired, so
+     * the next older one is tried and, failing all, a new token is requested.
+     * It is expired rather than deleted so it still counts towards the daily limit.
+     */
     protected function latestValidToken(): ?GuestyAccessToken
     {
-        return GuestyAccessToken::where('credentialHash', $this->credentialHash())
+        while ($token = GuestyAccessToken::where('credentialHash', $this->credentialHash())
             ->where('expiresAt', '>', now()->addSeconds(self::EXPIRY_BUFFER))
             ->latest('createdAt')
-            ->first();
+            ->first()) {
+            try {
+                $token->accessToken;
+
+                return $token;
+            } catch (DecryptException $e) {
+                report($e);
+
+                GuestyAccessToken::whereKey($token->getKey())->update(['expiresAt' => now()]);
+            }
+        }
+
+        return null;
     }
 
     protected function credentialHash(): string

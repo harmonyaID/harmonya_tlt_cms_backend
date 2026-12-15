@@ -30,9 +30,18 @@ class TestNotificationMailCommand extends Command
             return self::FAILURE;
         }
 
+        // A sample website contact form, so the email layout (header/footer) can be checked too
+        $contactForm = (object) [
+            'name' => 'Test Guest',
+            'email' => 'guest@example.com',
+            'phone' => '+62 812 0000 0000',
+            'subject' => 'Test notification',
+            'message' => 'This is a test email. Form notifications (contact forms, inquiries) will be sent with these settings.',
+        ];
+
         $mail = (new Mailable())
             ->subject('Test notification - ' . config('app.name'))
-            ->html('<p>This is a test email. Form notifications (contact forms, inquiries) will be sent with these settings.</p>');
+            ->html(view('emails.website_contact_form', ['contactForm' => $contactForm])->render());
 
         if ($error = $mailer->send($to, $mail)) {
             $this->error($error);
