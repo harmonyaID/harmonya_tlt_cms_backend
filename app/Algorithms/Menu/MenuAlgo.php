@@ -120,7 +120,7 @@ class MenuAlgo
                 'menuId' => $this->menu->id,
                 'menuParent' => $parentId,
                 'menuLabel' => $item['menuLabel'],
-                'menuUrl' => $item['menuUrl'],
+                'menuUrl' => $item['menuUrl'] ?? null,
                 'menuOrder' => $item['menuOrder'] ?? $order + 1,
                 'typeId' => $item['typeId'] ?? MenuItemType::MENU_ID,
                 'description' => $item['description'] ?? null,

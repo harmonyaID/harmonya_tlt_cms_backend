@@ -18,7 +18,7 @@ class MenuRequest extends FormRequest
 
             'items' => 'nullable|array',
             'items.*.menuLabel' => 'required_with:items|string',
-            'items.*.menuUrl' => 'required_with:items|string',
+            'items.*.menuUrl' => 'nullable|string',
             'items.*.menuOrder' => 'nullable|integer',
             'items.*.menuParent' => 'nullable|integer',
             'items.*.typeId' => 'nullable|integer|in:1,2',
@@ -28,7 +28,7 @@ class MenuRequest extends FormRequest
 
             'items.*.children' => 'nullable|array',
             'items.*.children.*.menuLabel' => 'required_with:items.*.children|string',
-            'items.*.children.*.menuUrl' => 'required_with:items.*.children|string',
+            'items.*.children.*.menuUrl' => 'nullable|string',
             'items.*.children.*.menuOrder' => 'nullable|integer',
             'items.*.children.*.typeId' => 'nullable|integer|in:1,2',
             'items.*.children.*.description' => 'nullable|string',
