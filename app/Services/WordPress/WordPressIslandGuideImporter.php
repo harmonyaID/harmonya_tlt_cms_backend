@@ -18,7 +18,7 @@ use Illuminate\Support\Str;
  * The Type comes from the "Type" column of the TLT Migration List (MAP below,
  * keyed by WordPress post ID):
  *
- *   "Island Guide - Island Shop"
+ *   "Island Guide - Island Services"
  *            |            '-> Island Guide Type (firstOrCreate)
  *            '--------------> saved as an Island Guide
  *
@@ -38,20 +38,14 @@ class WordPressIslandGuideImporter
     }
 
     /**
-     * WordPress post ID => "Type" column of the TLT Migration List.
+     * WordPress post ID => "Type" column of the TLT Migration List. The "Island Shop"
+     * rows are not here: they are imported as Experience (Play - Shopping).
      */
     private const MAP = [
         52078 => 'Island Guide - Island Transport',
         60951 => 'Island Guide - Island Services',
         72892 => 'Island Guide - Island Services',
         77323 => 'Island Guide - Island Services',
-        32713 => 'Island Guide - Island Shop',
-        37968 => 'Island Guide - Island Shop',
-        53213 => 'Island Guide - Island Shop',
-        63320 => 'Island Guide - Island Shop',
-        70415 => 'Island Guide - Island Shop',
-        74827 => 'Island Guide - Island Shop',
-        77116 => 'Island Guide - Island Shop',
         76856 => 'Island Guide - Island Transport',
         77281 => 'Island Guide - Island Transport',
         25545 => 'Island Guide - Community', // LEMBONGAN SURF TEAM
