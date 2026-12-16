@@ -113,6 +113,14 @@ class WordPressExperienceImporter
         57728 => 'Experience - Play - Snorkelling', // CAPTAIN YIN YANG
         68919 => 'Experience - Play - Snorkelling', // UTOPIA CATAMARAN
         77725 => 'Experience - Play - Snorkelling', // KALM CHARTERS
+        // "Island Guide - Island Shop" in the list, shown on the website under Play - Shopping
+        32713 => 'Experience - Play - Shopping', // QMART & WINE SHOP
+        37968 => 'Experience - Play - Shopping', // NUSA ISLANDS WINES
+        53213 => 'Experience - Play - Shopping', // ISLAND CRAFT NUSA LEMBONGAN
+        63320 => 'Experience - Play - Shopping', // ANAK SHACK
+        70415 => 'Experience - Play - Shopping', // NALU HOME DECOR & FASHION
+        74827 => 'Experience - Play - Shopping', // KAMAYA ISLAND
+        77116 => 'Experience - Play - Shopping', // GEP'S DELI
         28187 => 'Experience - Play - Surf', // LEMBONGAN SURF LESSONS
         28729 => 'Experience - Play - Surf', // NUSA ISLANDS SURF SCHOOL
         33202 => 'Experience - Play - Tours', // LEMOS PENIDA TOURS
