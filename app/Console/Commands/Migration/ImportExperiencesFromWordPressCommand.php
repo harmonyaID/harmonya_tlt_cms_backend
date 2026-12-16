@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands\Migration;
 
+use App\Models\IslandGuide\IslandGuide;
 use App\Services\WordPress\WordPressCsvReader;
 use App\Services\WordPress\WordPressExperienceImporter;
 use Illuminate\Console\Command;
@@ -13,6 +14,7 @@ class ImportExperiencesFromWordPressCommand extends Command
         {--images= : Folder with the thumbnail files (default: public/migration/wordpress/images)}
         {--download-images : Download thumbnails that are not in the image folder from their WordPress URL}
         {--media= : WP media export (CSV with ID + URL, or JSON {id: url}) to restore images inside descriptions}
+        {--area= : Only the rows of this Experience Area, e.g. Shopping (other Experiences are not touched)}
         {--without-description : Do not import the description (leave it empty)}
         {--dry-run : Only list what would be imported, write nothing}';
 
@@ -33,6 +35,7 @@ class ImportExperiencesFromWordPressCommand extends Command
         $dryRun = (bool) $this->option('dry-run');
         $withDescription = !$this->option('without-description');
         $download = (bool) $this->option('download-images');
+        $onlyArea = $this->option('area');
 
         if (!is_file($path)) {
             $this->error("File not found: {$path}");
@@ -44,17 +47,22 @@ class ImportExperiencesFromWordPressCommand extends Command
         $imported = 0;
         $skipped = 0;
         $failed = 0;
+        $guides = [];
 
         foreach ($reader->read($path) as $row) {
             $target = $importer->resolve($row);
 
-            if (!$target) {
+            if (!$target || ($onlyArea && strcasecmp((string) $target['area'], trim($onlyArea)) !== 0)) {
                 $skipped++;
                 continue;
             }
 
             $label = html_entity_decode($row['Title'] ?? '#' . ($row['ID'] ?? '?'), ENT_QUOTES);
             $where = $target['type'] . ($target['area'] ? ' / ' . $target['area'] : '');
+
+            if ($guideId = $this->islandGuideId($row)) {
+                $guides[] = "#{$guideId} {$label}";
+            }
 
             if ($dryRun) {
                 $imported++;
@@ -79,8 +87,20 @@ class ImportExperiencesFromWordPressCommand extends Command
                 . 'Put the files in that folder (same file names) and re-run, or use --download-images.');
         }
 
-        $this->info(($dryRun ? 'Dry run. Would import: ' : 'Done. Imported/updated: ') . "{$imported}, Skipped (not an Experience): {$skipped}, Failed: {$failed}");
+        if ($guides) {
+            $this->warn('Also still an Island Guide with the same slug (not changed): ' . implode(', ', $guides));
+        }
+
+        $this->info(($dryRun ? 'Dry run. Would import: ' : 'Done. Imported/updated: ') . "{$imported}, Skipped: {$skipped}, Failed: {$failed}");
 
         return $failed > 0 ? self::FAILURE : self::SUCCESS;
+    }
+
+    /** An earlier import may have saved this row as an Island Guide. */
+    private function islandGuideId(array $row): ?int
+    {
+        $slug = trim($row['Slug'] ?? '');
+
+        return $slug === '' ? null : IslandGuide::whereHas('seo', fn ($seo) => $seo->where('slug', $slug))->value('id');
     }
 }
