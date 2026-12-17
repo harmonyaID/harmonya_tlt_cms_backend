@@ -22,11 +22,15 @@ use Illuminate\Support\Str;
  * Only slugs whose clean version is free are changed, together with their
  * canonical URL and the Redirections that point to them. The others are left
  * alone and listed with the record that holds the clean slug. Safe to re-run.
+ *
+ * With --swap-units a Stay also gets a clean slug that is held by its own unit;
+ * the unit then gets a slug from its full name (villa-katoni-4-bedroom-villa).
  */
 class RemoveSlugNumberCommand extends Command
 {
     protected $signature = 'slugs:remove-number
         {--type= : Only stay, boat or island-guide (default: all three)}
+        {--swap-units : When a unit of the same Stay holds the clean slug, give the unit a longer slug and the Stay the clean one}
         {--dry-run : Only show what would change, write nothing}';
 
     protected $description = 'Remove the "-2" from Stay, Boat and Island Guide slugs when the clean slug is free, and list the ones that are taken.';
@@ -64,7 +68,9 @@ class RemoveSlugNumberCommand extends Command
                 [$old, $new] = $match;
                 $holder = ContentSeo::whereIn('contentableType', $group)->where('slug', $new)->where('id', '!=', $seo->id)->first();
 
-                if ($holder) {
+                $unitSlug = $holder && $this->option('swap-units') ? $this->unitSlug($holder, $item, $new) : null;
+
+                if ($holder && !$unitSlug) {
                     $taken[] = [$type, "#{$item->id} {$name}", $old, $this->describe($holder)];
                     continue;
                 }
@@ -72,7 +78,9 @@ class RemoveSlugNumberCommand extends Command
                 $redirections = Redirection::where('targetUrl', 'like', "%/{$old}")->get();
 
                 if (!$dryRun) {
-                    DB::transaction(function () use ($seo, $redirections, $old, $new) {
+                    DB::transaction(function () use ($seo, $redirections, $old, $new, $holder, $unitSlug) {
+                        // the unit first, so the slug is never used twice
+                        $holder?->update(['slug' => $unitSlug, 'canonicalUrl' => $this->replaceEnd($holder->canonicalUrl, $new, $unitSlug)]);
                         $seo->update(['slug' => $new, 'canonicalUrl' => $this->replaceEnd($seo->canonicalUrl, $old, $new)]);
                         $redirections->each(fn ($redirection) => $redirection->update(['targetUrl' => $this->replaceEnd($redirection->targetUrl, $old, $new)]));
                     });
@@ -80,6 +88,10 @@ class RemoveSlugNumberCommand extends Command
 
                 $changed++;
                 $this->line('  ' . ($dryRun ? '•' : '✓') . " {$type} #{$item->id} {$name}: {$old} -> {$new}" . ($redirections->count() ? " (+ {$redirections->count()} redirection)" : ''));
+
+                if ($holder) {
+                    $this->line("      {$this->describe($holder)}: {$new} -> {$unitSlug}");
+                }
             }
         }
 
@@ -92,6 +104,30 @@ class RemoveSlugNumberCommand extends Command
         $this->info(($dryRun ? '[dry run] ' : '') . "Changed: {$changed}, taken: " . count($taken));
 
         return self::SUCCESS;
+    }
+
+    /** The new slug for the unit that holds the clean slug, null when it may not be swapped. */
+    private function unitSlug(ContentSeo $holder, Property|Boat|IslandGuide $item, string $clean): ?string
+    {
+        $unit = $item instanceof Property && $holder->contentableType === PropertyVariant::class
+            ? PropertyVariant::find($holder->contentableId)
+            : null;
+
+        // a unit without a Stay was never linked; a unit of another Stay is left alone
+        if (!$unit || ($unit->parentPropertyId && (int) $unit->parentPropertyId !== (int) $item->id)) {
+            return null;
+        }
+
+        $slug = Str::slug($unit->nickname);
+
+        if (!Str::startsWith($slug, "{$clean}-")) {
+            // "BEST VIEW 2 BR Charming Villa" -> villa-chama-2-bedroom-villa
+            $slug = $clean . (preg_match('/(\d+)\s*(?:br|bed)/i', $unit->nickname, $match) ? "-{$match[1]}-bedroom-villa" : "-unit-{$unit->id}");
+        }
+
+        $used = ContentSeo::whereIn('contentableType', [Property::class, PropertyVariant::class])->where('slug', $slug)->exists();
+
+        return $used ? "{$slug}-{$unit->id}" : $slug;
     }
 
     /** Replaces the slug at the end of a URL; any other URL stays as it is. */
