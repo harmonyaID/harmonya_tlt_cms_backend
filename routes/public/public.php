@@ -24,3 +24,4 @@ require($base . "tlt-testimonial.php");
 require($base . "visitor.php");
 require($base . "guesty.php");
 require($base . "sitemap.php");
+require($base . "redirection.php");
