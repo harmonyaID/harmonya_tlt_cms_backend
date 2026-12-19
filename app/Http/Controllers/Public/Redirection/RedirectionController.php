@@ -10,15 +10,17 @@ class RedirectionController extends Controller
 {
     /**
      * Active redirects for the FE. Without parameters every active redirect is
-     * returned; ?sourceUrl=/old-page returns only the redirect of that path.
+     * returned; ?sourceUrl=/old-page (or the full URL, any domain) returns only
+     * the redirect of that path.
      */
     public function get(Request $request)
     {
-        $redirections = Redirection::query()
-            ->where('isActive', true)
-            ->when($request->filled('sourceUrl'), fn ($query) => $query->where('sourceUrl', $this->path($request->sourceUrl)))
-            ->orderBy('sourceUrl')
-            ->getOrPaginate($request);
+        $query = Redirection::query()->where('isActive', true)->orderBy('sourceUrl');
+
+        // the source is stored as a full URL (or a path): compare the paths only
+        $redirections = $request->filled('sourceUrl')
+            ? $query->get()->filter(fn ($redirection) => $this->path($redirection->sourceUrl) === $this->path($request->sourceUrl))
+            : $query->getOrPaginate($request);
 
         $parse = fn ($redirection) => [
             'sourceUrl' => $redirection->sourceUrl,
