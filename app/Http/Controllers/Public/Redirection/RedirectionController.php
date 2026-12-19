@@ -27,7 +27,7 @@ class RedirectionController extends Controller
         ];
 
         return success(
-            method_exists($redirections, 'through') ? $redirections->through($parse)->items() : $redirections->map($parse)->values(),
+            method_exists($redirections, 'through') ? $redirections->through($parse)->items() : $redirections->map($parse)->values()->all(),
             pagination: pagination($redirections)
         );
     }
