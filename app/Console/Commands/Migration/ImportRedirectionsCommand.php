@@ -19,7 +19,8 @@ use Illuminate\Support\Facades\DB;
  * keep it while it is being tested. --permanent uses the status code of the
  * file (301); running it again without the flag sets them back to 302.
  *
- * The source is the full old URL, the target a path without a domain and
+ * The source is the full old URL as in the mapping (www and trailing slash,
+ * e.g. https://www.thelembongantraveller.com/tandc/), the target a path without a domain and
  * without a trailing slash, so the website adds its own domain. A source that
  * already exists is updated, never duplicated, also when it was stored as a
  * path only by an earlier import. Safe to re-run.
@@ -107,7 +108,7 @@ class ImportRedirectionsCommand extends Command
                 // isActive is only set on new ones: a redirect switched off in the admin stays off
                 // an earlier import stored the source as a path only: that row is updated, not duplicated
                 $redirection = (Redirection::where('sourceUrl', $source)->first()
-                    ?? Redirection::where('sourceUrl', $pathOf($source))->first()
+                    ?? Redirection::whereIn('sourceUrl', [$pathOf($source), $pathOf($source) . '/'])->first()
                     ?? new Redirection(['isActive' => true]))
                     ->fill(['sourceUrl' => $source] + $values);
 
