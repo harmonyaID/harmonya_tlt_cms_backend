@@ -12,15 +12,17 @@ use Illuminate\Support\Facades\DB;
  *
  *   php artisan redirections:import --dry-run
  *   php artisan redirections:import
+ *   php artisan redirections:import --sheet="Main Pages"   (one sheet only, to test)
  *
- * The source is a path without a domain and without a trailing slash, the
- * target is the full URL on the live domain. A source that already exists is
+ * The source and the target are paths without a domain and without a trailing
+ * slash, so the website adds its own domain. A source that already exists is
  * updated, never duplicated. Safe to re-run.
  */
 class ImportRedirectionsCommand extends Command
 {
     protected $signature = 'redirections:import
         {path? : CSV with name, sourceUrl, targetUrl, statusCode (default: database/migration-data/redirections.csv)}
+        {--sheet= : Only the rows of this sheet of the mapping, e.g. "Main Pages" (the name column starts with "Main Pages: ")}
         {--dry-run : Only show what would change, write nothing}';
 
     protected $description = 'Import the SEO redirection mapping (old WordPress URL -> new URL) into Redirections.';
@@ -41,12 +43,25 @@ class ImportRedirectionsCommand extends Command
             return self::FAILURE;
         }
 
+        $sheet = trim((string) $this->option('sheet'));
+        $sheets = [];
+
         $pathOf = fn (string $url) => '/' . trim((string) parse_url($url, PHP_URL_PATH), '/');
         $rows = [];
         $invalid = 0;
 
         for ($line = 2; ($row = fgetcsv($file)) !== false; $line++) {
             $data = count($row) === count($headers) ? array_map('trim', array_combine($headers, $row)) : null;
+
+            if ($data) {
+                $rowSheet = trim(explode(':', $data['name'], 2)[0]);
+                $sheets[$rowSheet] = ($sheets[$rowSheet] ?? 0) + 1;
+
+                if ($sheet !== '' && strcasecmp($rowSheet, $sheet) !== 0) {
+                    continue;
+                }
+            }
+
             $problem = match (true) {
                 !$data => 'wrong number of columns',
                 $data['name'] === '' || $data['sourceUrl'] === '' || $data['targetUrl'] === '' => 'name, source or target is empty',
@@ -71,6 +86,11 @@ class ImportRedirectionsCommand extends Command
 
         fclose($file);
 
+        if ($sheet !== '' && !$rows && !$invalid) {
+            $this->error("No rows for sheet \"{$sheet}\". Sheets in the file: " . implode(', ', array_map(fn ($name, $count) => "{$name} ({$count})", array_keys($sheets), $sheets)));
+            return self::FAILURE;
+        }
+
         $dryRun = (bool) $this->option('dry-run');
         $created = $updated = $unchanged = 0;
 
@@ -93,7 +113,7 @@ class ImportRedirectionsCommand extends Command
             }
         });
 
-        $this->info(($dryRun ? '[dry run] ' : '') . "Created: {$created}, updated: {$updated}, unchanged: {$unchanged}, invalid: {$invalid}");
+        $this->info(($dryRun ? '[dry run] ' : '') . ($sheet !== '' ? "Sheet {$sheet}: " : '') . "Created: {$created}, updated: {$updated}, unchanged: {$unchanged}, invalid: {$invalid}");
 
         return $invalid ? self::FAILURE : self::SUCCESS;
     }
