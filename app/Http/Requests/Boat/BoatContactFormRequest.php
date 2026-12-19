@@ -27,7 +27,7 @@ class BoatContactFormRequest extends FormRequest
             'toLocation' => 'required|string|max:255',
 
             'departureDate' => 'required|date_format:d/m/Y',
-            'departureTime' => 'required|string|max:50',
+            'departureTime' => 'nullable|string|max:50',
 
             'returnDate' => [
                 'required_if:ticketType,return',
