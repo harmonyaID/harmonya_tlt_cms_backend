@@ -257,7 +257,12 @@ class PropertyVariant extends BaseModel
             }
 
             $this->applyDateRangeFilter($query, $request);
-        })->orderBySourceType()->orderBy('id', 'DESC'); // Guesty first, Bookeasy below
+        })->when(
+            $request->has('propertyVariantIds') && $request->propertyVariantIds,
+            // Picked variants are listed by name (Villa 1, Villa 2, ...)
+            fn ($query) => $query->orderBy('nickname')->orderBy('id'),
+            fn ($query) => $query->orderBySourceType()->orderBy('id', 'DESC') // Guesty first, Bookeasy below
+        );
     }
 
     private function applyFeatureFilter($query, $request, string $exactParam, string $minParam, string $featureName): void
