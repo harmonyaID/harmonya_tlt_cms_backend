@@ -192,6 +192,18 @@ class Experience extends BaseModel
         );
     }
 
+    public function mapImageUrl()
+    {
+        if (!$this->mapImage) {
+            return null;
+        }
+
+        return Storage::disk('public')->url(
+            PathConstant::IMAGES_EXPERIENCE .
+            $this->mapImage
+        );
+    }
+
     public function catalogsWithUrl()
     {
         return collect($this->catalogs ?? [])
