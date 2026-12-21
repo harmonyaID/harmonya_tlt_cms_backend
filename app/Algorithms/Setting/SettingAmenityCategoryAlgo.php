@@ -37,10 +37,12 @@ class SettingAmenityCategoryAlgo
 
             DB::transaction(function () use ($request) {
 
-                $this->amenityCategory = SettingAmenityCategory::create($request->except('icon') + created_by());
+                $this->amenityCategory = SettingAmenityCategory::create($this->attributes($request) + created_by());
                 if (!$this->amenityCategory) {
                     errAmenityCategorySave();
                 }
+
+                $this->saveIcon($request);
 
                 activity()->setCausedBy()
                     ->setReference($this->amenityCategory)
@@ -50,7 +52,7 @@ class SettingAmenityCategoryAlgo
 
             });
 
-            return success($this->amenityCategory);
+            return success(SettingAmenityCategoryParser::first($this->amenityCategory->fresh()));
 
         } catch (\Error $error) {
             exception($error);
@@ -69,7 +71,9 @@ class SettingAmenityCategoryAlgo
 
             DB::transaction(function () use ($request) {
 
-                $this->amenityCategory->update($request->except('icon'));
+                $this->amenityCategory->update($this->attributes($request));
+
+                $this->saveIcon($request);
 
                 activity()->setCausedBy()
                     ->setReference($this->amenityCategory)
@@ -79,7 +83,7 @@ class SettingAmenityCategoryAlgo
 
             });
 
-            return success($this->amenityCategory);
+            return success(SettingAmenityCategoryParser::first($this->amenityCategory->fresh()));
 
         } catch (\Error $error) {
             exception($error);
@@ -116,7 +120,8 @@ class SettingAmenityCategoryAlgo
     }
 
     /**
-     * Update only the icon image of the amenity category.
+     * Update the amenity category from the edit form: the data, plus the icon only when
+     * a new file or `deleteIcon` is sent (otherwise the current icon is kept).
      *
      * @param Request $request
      *
@@ -129,32 +134,15 @@ class SettingAmenityCategoryAlgo
 
             DB::transaction(function () use ($request) {
 
-                $dirPath = PathConstant::IMAGES_AMENITY_CATEGORY_STORAGE_PUBLIC_PATH();
+                $this->amenityCategory->update($this->attributes($request));
 
-                if ($request->hasFile('icon') && $request->file('icon')->isValid()) {
-                    if (!file_exists($dirPath)) {
-                        mkdir($dirPath, 0777, true);
-                    }
-
-                    $this->removeIconFile($dirPath);
-
-                    $image = $request->file('icon');
-                    $filename = filename($image, $this->amenityCategory->name);
-                    $image->move($dirPath, $filename);
-
-                    $this->amenityCategory->icon = $filename;
-                } elseif ($request->boolean('deleteIcon')) {
-                    $this->removeIconFile($dirPath);
-                    $this->amenityCategory->icon = null;
-                }
-
-                $this->amenityCategory->save();
+                $this->saveIcon($request);
 
                 activity()->setCausedBy()
                     ->setReference($this->amenityCategory)
                     ->setType(ActivityType::AMENITY_CATEGORY)
                     ->setAction(ActivityAction::UPDATE)
-                    ->log("Update amenity category icon: " . $this->amenityCategory->name);
+                    ->log("Update amenity category: " . $this->amenityCategory->name);
 
             });
 
@@ -162,6 +150,48 @@ class SettingAmenityCategoryAlgo
 
         } catch (\Error $error) {
             exception($error);
+        }
+    }
+
+    /**
+     * Only the columns of the category, so extra form keys (icon, deleteIcon) never reach
+     * the query. An empty "order" keeps the current value (or the default on create).
+     */
+    private function attributes(Request $request): array
+    {
+        return array_filter(
+            $request->only(['name', 'order']),
+            fn ($value) => $value !== null && $value !== ''
+        );
+    }
+
+    /**
+     * Replaces the icon when a new file is sent, removes it when `deleteIcon` is true,
+     * and keeps the current one otherwise.
+     */
+    private function saveIcon(Request $request): void
+    {
+        $dirPath = PathConstant::IMAGES_AMENITY_CATEGORY_STORAGE_PUBLIC_PATH();
+
+        if ($request->hasFile('icon') && $request->file('icon')->isValid()) {
+            if (!file_exists($dirPath)) {
+                mkdir($dirPath, 0777, true);
+            }
+
+            $this->removeIconFile($dirPath);
+
+            $image = $request->file('icon');
+            $filename = filename($image, $this->amenityCategory->name);
+            $image->move($dirPath, $filename);
+
+            $this->amenityCategory->icon = $filename;
+            $this->amenityCategory->save();
+
+        } elseif ($request->boolean('deleteIcon')) {
+            $this->removeIconFile($dirPath);
+
+            $this->amenityCategory->icon = null;
+            $this->amenityCategory->save();
         }
     }
 
