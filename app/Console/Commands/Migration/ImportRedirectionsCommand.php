@@ -13,16 +13,24 @@ use Illuminate\Support\Facades\DB;
  *   php artisan redirections:import --dry-run
  *   php artisan redirections:import
  *   php artisan redirections:import --sheet="Main Pages"   (one sheet only, to test)
+ *   php artisan redirections:import --permanent            (301 from the file, once the redirects are checked)
  *
- * The source and the target are paths without a domain and without a trailing
- * slash, so the website adds its own domain. A source that already exists is
- * updated, never duplicated. Safe to re-run.
+ * Every redirect is imported as 302 (temporary), so browsers and Google do not
+ * keep it while it is being tested. --permanent uses the status code of the
+ * file (301); running it again without the flag sets them back to 302.
+ *
+ * The source is the full old URL as in the mapping (www and trailing slash,
+ * e.g. https://www.thelembongantraveller.com/tandc/), the target a path without a domain and
+ * without a trailing slash, so the website adds its own domain. A source that
+ * already exists is updated, never duplicated, also when it was stored as a
+ * path only by an earlier import. Safe to re-run.
  */
 class ImportRedirectionsCommand extends Command
 {
     protected $signature = 'redirections:import
         {path? : CSV with name, sourceUrl, targetUrl, statusCode (default: database/migration-data/redirections.csv)}
         {--sheet= : Only the rows of this sheet of the mapping, e.g. "Main Pages" (the name column starts with "Main Pages: ")}
+        {--permanent : Use the status code of the file (301) instead of 302}
         {--dry-run : Only show what would change, write nothing}';
 
     protected $description = 'Import the SEO redirection mapping (old WordPress URL -> new URL) into Redirections.';
@@ -44,6 +52,7 @@ class ImportRedirectionsCommand extends Command
         }
 
         $sheet = trim((string) $this->option('sheet'));
+        $permanent = (bool) $this->option('permanent');
         $sheets = [];
 
         $pathOf = fn (string $url) => '/' . trim((string) parse_url($url, PHP_URL_PATH), '/');
@@ -80,7 +89,7 @@ class ImportRedirectionsCommand extends Command
             $rows[$data['sourceUrl']] = [
                 'name' => $data['name'],
                 'targetUrl' => $data['targetUrl'],
-                'statusCode' => (int) $data['statusCode'],
+                'statusCode' => $permanent ? (int) $data['statusCode'] : 302,
             ];
         }
 
@@ -94,10 +103,14 @@ class ImportRedirectionsCommand extends Command
         $dryRun = (bool) $this->option('dry-run');
         $created = $updated = $unchanged = 0;
 
-        DB::transaction(function () use ($rows, $dryRun, &$created, &$updated, &$unchanged) {
+        DB::transaction(function () use ($rows, $dryRun, $pathOf, &$created, &$updated, &$unchanged) {
             foreach ($rows as $source => $values) {
                 // isActive is only set on new ones: a redirect switched off in the admin stays off
-                $redirection = Redirection::firstOrNew(['sourceUrl' => $source], ['isActive' => true])->fill($values);
+                // an earlier import stored the source as a path only: that row is updated, not duplicated
+                $redirection = (Redirection::where('sourceUrl', $source)->first()
+                    ?? Redirection::whereIn('sourceUrl', [$pathOf($source), $pathOf($source) . '/'])->first()
+                    ?? new Redirection(['isActive' => true]))
+                    ->fill(['sourceUrl' => $source] + $values);
 
                 if (!$redirection->isDirty()) {
                     $unchanged++;
@@ -105,7 +118,7 @@ class ImportRedirectionsCommand extends Command
                 }
 
                 $redirection->exists ? $updated++ : $created++;
-                $this->line(($redirection->exists ? '  ~ ' : '  + ') . "{$source} -> {$values['targetUrl']}");
+                $this->line(($redirection->exists ? '  ~ ' : '  + ') . "{$source} -> {$values['targetUrl']} ({$values['statusCode']})");
 
                 if (!$dryRun) {
                     $redirection->save();
@@ -113,7 +126,7 @@ class ImportRedirectionsCommand extends Command
             }
         });
 
-        $this->info(($dryRun ? '[dry run] ' : '') . ($sheet !== '' ? "Sheet {$sheet}: " : '') . "Created: {$created}, updated: {$updated}, unchanged: {$unchanged}, invalid: {$invalid}");
+        $this->info(($dryRun ? '[dry run] ' : '') . ($sheet !== '' ? "Sheet {$sheet}: " : '') . ($permanent ? 'status from the file (301)' : 'status 302') . '. ' . "Created: {$created}, updated: {$updated}, unchanged: {$unchanged}, invalid: {$invalid}");
 
         return $invalid ? self::FAILURE : self::SUCCESS;
     }
