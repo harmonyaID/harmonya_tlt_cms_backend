@@ -35,6 +35,7 @@ class ExperienceParser extends BaseParser
             'address' => $data->address,
             'openHours' => $data->openHours,
             'thumbnail' => $data->thumbnailUrl(),
+            'mapImage' => $data->mapImageUrl(),
             'mapLocationUrl' => $data->mapLocationUrl,
             'contactInfo' => $data->contactInfo,
             'instagram' => $data->instagram,

@@ -33,6 +33,8 @@ class ExperienceAlgo
                 $this->experience = Experience::create(
                     $request->except([
                         'thumbnail',
+                        'mapImage',
+                        'deleteMapImage',
                         'photos',
                         'deletePhotoIds',
                         'catalogs',
@@ -55,6 +57,8 @@ class ExperienceAlgo
 
                     $this->experience->save();
                 }
+
+                $this->saveMapImage($request);
 
                 if ($request->hasFile('photos')) {
                     $this->uploadPhotos($request);
@@ -102,6 +106,8 @@ class ExperienceAlgo
                 $this->experience->update(
                     $request->except([
                         'thumbnail',
+                        'mapImage',
+                        'deleteMapImage',
                         'photos',
                         'deletePhotoIds',
                         'catalogs',
@@ -121,6 +127,8 @@ class ExperienceAlgo
 
                     $this->experience->save();
                 }
+
+                $this->saveMapImage($request);
 
                 if ($request->has('deletePhotoIds')) {
                     $this->deletePhotos($request->deletePhotoIds);
@@ -181,6 +189,13 @@ class ExperienceAlgo
                     unlink($imgPath . $this->experience->thumbnail);
                 }
 
+                if (
+                    $this->experience->mapImage &&
+                    file_exists($imgPath . $this->experience->mapImage)
+                ) {
+                    unlink($imgPath . $this->experience->mapImage);
+                }
+
                 foreach ($this->experience->photos as $photo) {
                     if (file_exists($imgPath . $photo->photo)) {
                         unlink($imgPath . $photo->photo);
@@ -220,6 +235,33 @@ class ExperienceAlgo
             return success();
         } catch (\Error $error) {
             exception($error);
+        }
+    }
+
+    /**
+     * New `mapImage` file = replace the current one, `deleteMapImage` = remove it,
+     * neither = keep the current one.
+     */
+    private function saveMapImage(Request $request): void
+    {
+        if ($request->hasFile('mapImage') && $request->file('mapImage')->isValid()) {
+            $this->experience->mapImage = $this->uploadImage(
+                $request->file('mapImage'),
+                'map',
+                $this->experience->mapImage
+            );
+
+            $this->experience->save();
+
+        } elseif ($request->boolean('deleteMapImage') && $this->experience->mapImage) {
+            $dirPath = PathConstant::IMAGES_EXPERIENCE_STORAGE_PUBLIC_PATH();
+
+            if (file_exists($dirPath . $this->experience->mapImage)) {
+                unlink($dirPath . $this->experience->mapImage);
+            }
+
+            $this->experience->mapImage = null;
+            $this->experience->save();
         }
     }
 

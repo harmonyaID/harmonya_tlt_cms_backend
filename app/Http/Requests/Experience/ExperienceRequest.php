@@ -43,6 +43,9 @@ class ExperienceRequest extends FormRequest
 
             'thumbnail' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
 
+            'mapImage' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+            'deleteMapImage' => 'nullable|boolean',
+
             'photos' => 'nullable|array',
             'photos.*' => 'image|mimes:jpg,jpeg,png,webp|max:2048',
 
