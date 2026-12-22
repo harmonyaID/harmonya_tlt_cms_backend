@@ -21,6 +21,17 @@ class PropertyVariantController extends Controller
             ->with(['parent', 'type', 'photos', 'addresses', 'features', 'tags', 'seo'])
             ->getOrPaginate($request);
 
+        // Picked variants: natural sort by name so "Villa 10" comes after "Villa 9" (not after "Villa 1")
+        if ($request->has('propertyVariantIds') && $request->propertyVariantIds) {
+            $sort = fn ($items) => $items->sort(fn ($a, $b) => strnatcasecmp((string) $a->nickname, (string) $b->nickname) ?: $a->id <=> $b->id)->values();
+
+            if ($properties instanceof \Illuminate\Contracts\Pagination\Paginator) {
+                $properties->setCollection($sort($properties->getCollection()));
+            } else {
+                $properties = $sort($properties);
+            }
+        }
+
         return success(PropertyVariantParser::briefs($properties), pagination: pagination($properties));
     }
 
