@@ -18,7 +18,7 @@ return new class extends Migration
         Schema::create('property_management_forms', function (Blueprint $table) {
             $table->id();
 
-            $table->unsignedInteger('statusId')->default(MailStatus::NEW_ID);
+            $table->unsignedInteger('statusId')->default(MailStatus::MAIL_STATUS_PENDING_ID);
 
             $table->string('name');
             $table->string('phoneNumber');
