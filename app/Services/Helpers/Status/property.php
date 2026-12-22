@@ -287,6 +287,27 @@ if (!function_exists("errPropertyInquiryFormDelete")) {
     }
 }
 
+if (!function_exists("errPropertyManagementFormGet")) {
+    function errPropertyManagementFormGet($internalMsg = "")
+    {
+        error(404, "Property management form not found", $internalMsg);
+    }
+}
+
+if (!function_exists("errPropertyManagementFormSave")) {
+    function errPropertyManagementFormSave($internalMsg = "", $status = 500)
+    {
+        error($status, "Unable to save property management form", $internalMsg);
+    }
+}
+
+if (!function_exists("errPropertyManagementFormDelete")) {
+    function errPropertyManagementFormDelete($internalMsg = "", $status = 500)
+    {
+        error($status, "Unable to delete property management form", $internalMsg);
+    }
+}
+
 if (!function_exists("errPropertyFeatureGet")) {
     function errPropertyFeatureGet($internalMsg = "")
     {

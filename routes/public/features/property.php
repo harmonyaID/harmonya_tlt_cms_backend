@@ -3,6 +3,7 @@
 use App\Http\Controllers\Public\Property\PropertyContactFormController;
 use App\Http\Controllers\Public\Property\PropertyController;
 use App\Http\Controllers\Public\Property\PropertyInquiryFormController;
+use App\Http\Controllers\Public\Property\PropertyManagementFormController;
 use App\Http\Controllers\Public\Property\PropertyRelatedController;
 use App\Http\Controllers\Public\Property\PropertyReviewController;
 use App\Http\Controllers\Public\Property\PropertySourceTypeController;
@@ -61,4 +62,9 @@ Route::prefix("property-contact-forms")
 Route::prefix("property-inquiry-forms")
     ->group(function () {
         Route::post('', [PropertyInquiryFormController::class, 'create']);
+    });
+
+Route::prefix("property-management-forms")
+    ->group(function () {
+        Route::post('', [PropertyManagementFormController::class, 'create']);
     });

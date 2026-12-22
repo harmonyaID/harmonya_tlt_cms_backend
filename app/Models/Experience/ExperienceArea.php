@@ -71,7 +71,7 @@ class ExperienceArea extends BaseModel
         return Experience::whereIn(
             'id',
             $this->experienceSection1Ids ?? []
-        )->when($this->withCardData, fn ($q) => $q->with('type', 'tags', 'seo'))->get();
+        )->with($this->withCardData ? ['type.seo', 'tags', 'seo'] : ['type.seo', 'seo'])->get();
     }
 
     public function getExperienceSection2Data()
@@ -79,7 +79,7 @@ class ExperienceArea extends BaseModel
         return Experience::whereIn(
             'id',
             $this->experienceSection2Ids ?? []
-        )->when($this->withCardData, fn ($q) => $q->with('type', 'tags', 'seo'))->get();
+        )->with($this->withCardData ? ['type.seo', 'tags', 'seo'] : ['type.seo', 'seo'])->get();
     }
 
     public function getPropertyData()

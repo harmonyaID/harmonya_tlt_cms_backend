@@ -3,6 +3,7 @@
 use App\Http\Controllers\Web\Admin\Property\PropertyBedTypeController;
 use App\Http\Controllers\Web\Admin\Property\PropertyContactFormController;
 use App\Http\Controllers\Web\Admin\Property\PropertyInquiryFormController;
+use App\Http\Controllers\Web\Admin\Property\PropertyManagementFormController;
 use App\Http\Controllers\Web\Admin\Property\PropertyController;
 use App\Http\Controllers\Web\Admin\Property\PropertyGuestyConfigurationController;
 use App\Http\Controllers\Web\Admin\Property\PropertyPhotoController;
@@ -170,6 +171,16 @@ Route::prefix("properties")
                 Route::delete('{id}', [PropertyInquiryFormController::class, 'delete']);
                 Route::patch('{id}/read', [PropertyInquiryFormController::class, 'markAsRead']);
                 Route::patch('{id}/status', [PropertyInquiryFormController::class, 'changeStatus']);
+            });
+
+        Route::prefix('management-forms')
+            ->group(function () {
+                Route::get('', [PropertyManagementFormController::class, 'get']);
+                Route::post('', [PropertyManagementFormController::class, 'create']);
+                Route::get('{id}', [PropertyManagementFormController::class, 'detail']);
+                Route::delete('{id}', [PropertyManagementFormController::class, 'delete']);
+                Route::patch('{id}/read', [PropertyManagementFormController::class, 'markAsRead']);
+                Route::patch('{id}/status', [PropertyManagementFormController::class, 'changeStatus']);
             });
 
         Route::prefix('source-types')

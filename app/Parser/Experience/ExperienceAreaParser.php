@@ -101,6 +101,8 @@ class ExperienceAreaParser extends BaseParser
                 ->map(fn($item) => [
                     'id' => $item->id,
                     'name' => $item->name,
+                    'type' => self::typeWithSlug($item->type),
+                    'seo' => $item->seo ? ['slug' => $item->seo->slug] : null,
                 ])
                 ->values(),
 
@@ -109,6 +111,8 @@ class ExperienceAreaParser extends BaseParser
                 ->map(fn($item) => [
                     'id' => $item->id,
                     'name' => $item->name,
+                    'type' => self::typeWithSlug($item->type),
+                    'seo' => $item->seo ? ['slug' => $item->seo->slug] : null,
                 ])
                 ->values(),
 
@@ -141,7 +145,7 @@ class ExperienceAreaParser extends BaseParser
 
                 if ($area->withCardData) {
                     $row += [
-                        'type' => optional($item->type)->only('id', 'name'),
+                        'type' => self::typeWithSlug($item->type),
                         'thumbnail' => $item->thumbnailUrl(),
                         'excerpt' => $item->excerpt,
                         'description' => $item->description,
@@ -172,6 +176,21 @@ class ExperienceAreaParser extends BaseParser
         return $properties
             ->map(fn($item) => ['id' => $item->id, 'nickname' => $item->nickname])
             ->values();
+    }
+
+    private static function typeWithSlug($type): ?array
+    {
+        if (!$type) {
+            return null;
+        }
+
+        return [
+            'id' => $type->id,
+            'name' => $type->name,
+            'seo' => [
+                'slug' => optional($type->seo)->slug,
+            ],
+        ];
     }
 
     private static function tags($data): array
