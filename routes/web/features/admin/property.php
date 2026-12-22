@@ -3,6 +3,7 @@
 use App\Http\Controllers\Web\Admin\Property\PropertyBedTypeController;
 use App\Http\Controllers\Web\Admin\Property\PropertyContactFormController;
 use App\Http\Controllers\Web\Admin\Property\PropertyInquiryFormController;
+use App\Http\Controllers\Web\Admin\Property\PropertyManagementFormController;
 use App\Http\Controllers\Web\Admin\Property\PropertyController;
 use App\Http\Controllers\Web\Admin\Property\PropertyGuestyConfigurationController;
 use App\Http\Controllers\Web\Admin\Property\PropertyPhotoController;
@@ -130,6 +131,8 @@ Route::prefix("properties")
             });
 
         Route::post('{propertyId}/photos', [PropertyPhotoController::class, 'upload']);
+        Route::post('{propertyId}/photos/bulk', [PropertyPhotoController::class, 'bulkUpload']);
+        Route::put('{propertyId}/photos/order', [PropertyPhotoController::class, 'reorder']);
         Route::delete('{propertyId}/photos/{photoId}', [PropertyPhotoController::class, 'delete']);
 
         Route::prefix('reviews')
@@ -168,6 +171,16 @@ Route::prefix("properties")
                 Route::delete('{id}', [PropertyInquiryFormController::class, 'delete']);
                 Route::patch('{id}/read', [PropertyInquiryFormController::class, 'markAsRead']);
                 Route::patch('{id}/status', [PropertyInquiryFormController::class, 'changeStatus']);
+            });
+
+        Route::prefix('management-forms')
+            ->group(function () {
+                Route::get('', [PropertyManagementFormController::class, 'get']);
+                Route::post('', [PropertyManagementFormController::class, 'create']);
+                Route::get('{id}', [PropertyManagementFormController::class, 'detail']);
+                Route::delete('{id}', [PropertyManagementFormController::class, 'delete']);
+                Route::patch('{id}/read', [PropertyManagementFormController::class, 'markAsRead']);
+                Route::patch('{id}/status', [PropertyManagementFormController::class, 'changeStatus']);
             });
 
         Route::prefix('source-types')
@@ -218,6 +231,8 @@ Route::prefix("property-variants")
         Route::post('{id}/sync-guesty', [PropertyVariantGuestySyncController::class, 'sync']);
 
         Route::post('{propertyVariantId}/photos', [PropertyVariantPhotoController::class, 'upload']);
+        Route::post('{propertyVariantId}/photos/bulk', [PropertyVariantPhotoController::class, 'bulkUpload']);
+        Route::put('{propertyVariantId}/photos/order', [PropertyVariantPhotoController::class, 'reorder']);
         Route::delete('{propertyVariantId}/photos/{photoId}', [PropertyVariantPhotoController::class, 'delete']);
 
         Route::prefix('reviews')

@@ -41,7 +41,7 @@ class BoatRequest extends FormRequest
             'schedule' => 'nullable|array',
             'schedule.*.from' => 'required|string|max:255',
             'schedule.*.to' => 'required|string|max:255',
-            'schedule.*.times' => 'required|array|min:1',
+            'schedule.*.times' => 'nullable|array',
             'schedule.*.times.*' => 'required|string|max:50',
 
             'priceFiles' => 'nullable|array',

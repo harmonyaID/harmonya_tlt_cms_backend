@@ -375,11 +375,13 @@ class ExperienceAlgo
 
         $requestCatalogs = $request->input('catalogs', []);
         $requestFiles = $request->file('catalogs', []);
+        $indices = array_unique(array_merge(array_keys($requestCatalogs), array_keys($requestFiles)));
 
-        foreach ($requestCatalogs as $index => $item) {
+        foreach ($indices as $index) {
+            $item = $requestCatalogs[$index] ?? [];
 
             $catalogId = $item['id'] ?? null;
-            $name = $item['name'];
+            $name = $item['name'] ?? null;
 
             $file = $requestFiles[$index]['file'] ?? null;
 
@@ -403,7 +405,7 @@ class ExperienceAlgo
 
                         $filename = filename(
                             $file,
-                            $this->experience->name . '-' . $name
+                            $this->experience->name . '-' . ($name ?: 'catalog')
                         );
 
                         $file->move($pdfPath, $filename);
@@ -423,7 +425,7 @@ class ExperienceAlgo
 
                 $filename = filename(
                     $file,
-                    $this->experience->name . '-' . $name
+                    $this->experience->name . '-' . ($name ?: 'catalog')
                 );
 
                 $file->move($pdfPath, $filename);
