@@ -51,6 +51,7 @@ class ActivityType extends BaseCodeName
     const PROPERTY = 'property';
     const PROPERTY_CONTACT_FORM = 'property_contact_form';
     const PROPERTY_INQUIRY_FORM = 'property_inquiry_form';
+    const PROPERTY_MANAGEMENT_FORM = 'property_management_form';
     const PROPERTY_REVIEW = 'property_review';
     const PROPERTY_FEATURE = 'property_feature';
     const PROPERTY_VARIANT = 'property_variant';
@@ -107,6 +108,7 @@ class ActivityType extends BaseCodeName
         self::PROPERTY_VARIANT_REVIEW,
         self::PROPERTY_CONTACT_FORM,
         self::PROPERTY_INQUIRY_FORM,
+        self::PROPERTY_MANAGEMENT_FORM,
         self::API_CONFIGURATION,
         self::SYSTEM_CACHE,
         self::REDIRECTION

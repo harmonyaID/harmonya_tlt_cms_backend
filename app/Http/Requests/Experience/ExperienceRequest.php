@@ -57,7 +57,7 @@ class ExperienceRequest extends FormRequest
 
             'catalogs' => 'nullable|array',
             'catalogs.*.id' => 'nullable|integer',
-            'catalogs.*.name' => 'required_with:catalogs|string',
+            'catalogs.*.name' => 'nullable|string',
             'catalogs.*.file' => 'nullable|file|mimes:pdf|max:10240',
 
             'deleteCatalogIds' => 'nullable|array',
