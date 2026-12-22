@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Web\Admin\Property;
 
 use App\Algorithms\Property\PropertyPhotoAlgo;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Property\PropertyPhotoBulkRequest;
+use App\Http\Requests\Property\PropertyPhotoOrderRequest;
 use App\Http\Requests\Property\PropertyPhotoRequest;
 use App\Models\Property\Property;
 use App\Models\Property\PropertyPhoto;
@@ -18,28 +20,32 @@ class PropertyPhotoController extends Controller
             $this->middleware(function ($request, $next) {
                 has_permission_staff(AccessPermissionName::STAFF_PROPERTY_UPDATE);
                 return $next($request);
-            })->only(['upload', 'delete']);
+            })->only(['upload', 'bulkUpload', 'reorder', 'delete']);
 
         }
     }
 
     public function upload($propertyId, PropertyPhotoRequest $request)
     {
-        $property = Property::find($propertyId);
-        if (!$property) {
-            errPropertyGet();
-        }
-
-        $algo = new PropertyPhotoAlgo($property);
+        $algo = new PropertyPhotoAlgo($this->findProperty($propertyId));
         return $algo->upload($request);
+    }
+
+    public function bulkUpload($propertyId, PropertyPhotoBulkRequest $request)
+    {
+        $algo = new PropertyPhotoAlgo($this->findProperty($propertyId));
+        return $algo->bulkUpload($request);
+    }
+
+    public function reorder($propertyId, PropertyPhotoOrderRequest $request)
+    {
+        $algo = new PropertyPhotoAlgo($this->findProperty($propertyId));
+        return $algo->reorder($request);
     }
 
     public function delete($propertyId, $photoId)
     {
-        $property = Property::find($propertyId);
-        if (!$property) {
-            errPropertyGet();
-        }
+        $property = $this->findProperty($propertyId);
 
         $photo = PropertyPhoto::where('propertyId', $propertyId)->find($photoId);
         if (!$photo) {
@@ -48,5 +54,15 @@ class PropertyPhotoController extends Controller
 
         $algo = new PropertyPhotoAlgo($property);
         return $algo->delete($photo);
+    }
+
+    private function findProperty($propertyId): Property
+    {
+        $property = Property::find($propertyId);
+        if (!$property) {
+            errPropertyGet();
+        }
+
+        return $property;
     }
 }

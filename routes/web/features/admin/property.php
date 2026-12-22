@@ -130,6 +130,8 @@ Route::prefix("properties")
             });
 
         Route::post('{propertyId}/photos', [PropertyPhotoController::class, 'upload']);
+        Route::post('{propertyId}/photos/bulk', [PropertyPhotoController::class, 'bulkUpload']);
+        Route::put('{propertyId}/photos/order', [PropertyPhotoController::class, 'reorder']);
         Route::delete('{propertyId}/photos/{photoId}', [PropertyPhotoController::class, 'delete']);
 
         Route::prefix('reviews')
@@ -218,6 +220,8 @@ Route::prefix("property-variants")
         Route::post('{id}/sync-guesty', [PropertyVariantGuestySyncController::class, 'sync']);
 
         Route::post('{propertyVariantId}/photos', [PropertyVariantPhotoController::class, 'upload']);
+        Route::post('{propertyVariantId}/photos/bulk', [PropertyVariantPhotoController::class, 'bulkUpload']);
+        Route::put('{propertyVariantId}/photos/order', [PropertyVariantPhotoController::class, 'reorder']);
         Route::delete('{propertyVariantId}/photos/{photoId}', [PropertyVariantPhotoController::class, 'delete']);
 
         Route::prefix('reviews')
