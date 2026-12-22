@@ -35,7 +35,12 @@ class GuestyClient
                 ->first();
         });
 
-        $value = $config?->credential($field);
+        try {
+            $value = $config?->credential($field);
+        } catch (DecryptException $e) {
+            report($e);
+            $value = null;
+        }
 
         return $value ?: $envFallback;
     }
