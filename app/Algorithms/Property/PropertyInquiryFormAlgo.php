@@ -32,7 +32,7 @@ class PropertyInquiryFormAlgo
 
             DB::transaction(function () use ($request) {
 
-                $data = $request->all();
+                $data = $request->except(['isUseCoupon']);
 
                 // "For 4 Nights Stay": taken from the dates when the website does not send it
                 if (empty($data['nights']) && !empty($data['checkInDate']) && !empty($data['checkOutDate'])) {
