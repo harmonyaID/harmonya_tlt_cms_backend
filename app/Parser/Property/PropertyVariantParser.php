@@ -149,6 +149,7 @@ class PropertyVariantParser extends BaseParser
                     'icon' => $amenity->iconUrl(),
                 ];
             }),
+            'amenityIds' => $data->amenities->map(fn ($amenity) => ['id' => $amenity->id]),
             'tags' => $data->tags->map(function ($tag) {
                 return [
                     'id' => $tag->id,

@@ -42,6 +42,9 @@ class ExperienceAreaAlgo
                         'deleteMapImage',
                         'deleteBanner',
                         'tagIds',
+                        'seo',
+                        'experienceSection1TypeId',
+                        'experienceSection2TypeId',
                     ]) + created_by()
                 );
 
@@ -125,6 +128,9 @@ class ExperienceAreaAlgo
                         'deleteMapImage',
                         'deleteBanner',
                         'tagIds',
+                        'seo',
+                        'experienceSection1TypeId',
+                        'experienceSection2TypeId',
                     ])
                 );
 

@@ -17,6 +17,21 @@ class PropertyInquiryFormRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if (!$this->filled('propertyVariantId') && $this->filled('propertyId')) {
+            if (!\App\Models\Property\Property::whereKey($this->propertyId)->exists()) {
+                $variant = PropertyVariant::find($this->propertyId);
+                if ($variant && $variant->parentPropertyId) {
+                    $this->merge([
+                        'propertyVariantId' => $variant->id,
+                        'propertyId' => $variant->parentPropertyId,
+                    ]);
+                }
+            }
+        }
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *

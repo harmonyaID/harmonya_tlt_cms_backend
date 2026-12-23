@@ -35,6 +35,8 @@ class PropertyVariantAlgo
         'seo',
         'acf',
         'deleteFloorplanImage',
+        'isNewVilla',
+        'parentProperty',
     ];
 
     public function __construct(protected PropertyVariant|int|null $property = null)
@@ -232,10 +234,12 @@ class PropertyVariantAlgo
         if ($request->has('addresses') && is_array($request->addresses)) {
             $this->property->addresses()->delete();
 
+            $addressFields = ['typeId', 'address', 'areaId', 'buildingName', 'latitude', 'longitude', 'zipCode'];
+
             foreach ($request->addresses as $address) {
                 PropertyVariantAddress::create([
                     'propertyVariantId' => $this->property->id,
-                ] + $address);
+                ] + array_intersect_key((array) $address, array_flip($addressFields)));
             }
         }
 
@@ -257,6 +261,9 @@ class PropertyVariantAlgo
             $this->property->rooms()->delete();
 
             foreach ((array) ($request->rooms ?: []) as $room) {
+                $room = (array) $room;
+                $room['order'] = $room['order'] ?? 0;
+
                 PropertyVariantRoom::create([
                     'propertyVariantId' => $this->property->id,
                 ] + $room);
@@ -281,6 +288,10 @@ class PropertyVariantAlgo
             $this->property->descriptions()->delete();
 
             foreach ($request->descriptions as $description) {
+                $description = (array) $description;
+                $description['channel'] = $description['channel'] ?? 'primary';
+                $description['language'] = $description['language'] ?? 'en';
+
                 PropertyVariantDescription::create([
                     'propertyVariantId' => $this->property->id,
                 ] + $description);
