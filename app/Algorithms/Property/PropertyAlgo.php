@@ -34,6 +34,7 @@ class PropertyAlgo
         'seo',
         'acf',
         'deleteFloorplanImage',
+        'isNewVilla',
     ];
 
     public function __construct(protected Property|int|null $property = null)
@@ -223,10 +224,12 @@ class PropertyAlgo
         if ($request->has('addresses') && is_array($request->addresses)) {
             $this->property->addresses()->delete();
 
+            $addressFields = ['typeId', 'address', 'areaId', 'buildingName', 'latitude', 'longitude', 'zipCode'];
+
             foreach ($request->addresses as $address) {
                 PropertyAddress::create([
                     'propertyId' => $this->property->id,
-                ] + $address);
+                ] + array_intersect_key((array) $address, array_flip($addressFields)));
             }
         }
 
@@ -248,6 +251,9 @@ class PropertyAlgo
             $this->property->rooms()->delete();
 
             foreach ((array) ($request->rooms ?: []) as $room) {
+                $room = (array) $room;
+                $room['order'] = $room['order'] ?? 0;
+
                 PropertyRoom::create([
                     'propertyId' => $this->property->id,
                 ] + $room);
@@ -272,6 +278,10 @@ class PropertyAlgo
             $this->property->descriptions()->delete();
 
             foreach ($request->descriptions as $description) {
+                $description = (array) $description;
+                $description['channel'] = $description['channel'] ?? 'primary';
+                $description['language'] = $description['language'] ?? 'en';
+
                 PropertyDescription::create([
                     'propertyId' => $this->property->id,
                 ] + $description);

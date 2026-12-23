@@ -30,20 +30,28 @@ class ExperienceAlgo
         try {
             DB::transaction(function () use ($request) {
 
-                $this->experience = Experience::create(
-                    $request->except([
-                        'thumbnail',
-                        'mapImage',
-                        'deleteMapImage',
-                        'photos',
-                        'deletePhotoIds',
-                        'catalogs',
-                        'deleteCatalogIds',
-                        'tagIds',
-                        'seo',
-                        'acf',
-                    ])
-                );
+                $data = $request->except([
+                    'thumbnail',
+                    'mapImage',
+                    'deleteMapImage',
+                    'photos',
+                    'deletePhotoIds',
+                    'catalogs',
+                    'deleteCatalogIds',
+                    'tagIds',
+                    'seo',
+                    'acf',
+                    'whatsapp',
+                    'author',
+                ]);
+
+                if ($request->has('whatsapp')) {
+                    $contactInfo = (array) ($data['contactInfo'] ?? []);
+                    $contactInfo['whatsapp'] = $contactInfo['whatsapp'] ?? $request->input('whatsapp');
+                    $data['contactInfo'] = $contactInfo;
+                }
+
+                $this->experience = Experience::create($data);
 
                 if (!$this->experience) {
                     errExperienceSave();
@@ -103,20 +111,30 @@ class ExperienceAlgo
         try {
             DB::transaction(function () use ($request) {
 
-                $this->experience->update(
-                    $request->except([
-                        'thumbnail',
-                        'mapImage',
-                        'deleteMapImage',
-                        'photos',
-                        'deletePhotoIds',
-                        'catalogs',
-                        'deleteCatalogIds',
-                        'tagIds',
-                        'seo',
-                        'acf',
-                    ])
-                );
+                $data = $request->except([
+                    'thumbnail',
+                    'mapImage',
+                    'deleteMapImage',
+                    'photos',
+                    'deletePhotoIds',
+                    'catalogs',
+                    'deleteCatalogIds',
+                    'tagIds',
+                    'seo',
+                    'acf',
+                    'whatsapp',
+                    'author',
+                ]);
+
+                if ($request->has('whatsapp')) {
+                    $contactInfo = (array) ($data['contactInfo'] ?? $this->experience->contactInfo ?? []);
+                    if (!array_key_exists('whatsapp', $request->input('contactInfo', []))) {
+                        $contactInfo['whatsapp'] = $request->input('whatsapp');
+                    }
+                    $data['contactInfo'] = $contactInfo;
+                }
+
+                $this->experience->update($data);
 
                 if ($request->hasFile('thumbnail') && $request->file('thumbnail')->isValid()) {
                     $this->experience->thumbnail = $this->uploadImage(

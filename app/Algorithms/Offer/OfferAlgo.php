@@ -30,7 +30,7 @@ class OfferAlgo
 
             DB::transaction(function () use ($request) {
 
-                $data = $request->except('thumbnail', 'propertyIds', 'tagIds', 'categoryIds', 'seo', 'acf');
+                $data = $request->except('thumbnail', 'propertyIds', 'tagIds', 'categoryIds', 'seo', 'acf', 'author');
                 $data['slug'] = Str::slug($request->slug ?: $request->title);
                 $data['publishedAt'] = $request->publishedAt ?: now();
 
@@ -77,7 +77,7 @@ class OfferAlgo
 
             DB::transaction(function () use ($request) {
 
-                $data = $request->except('thumbnail', 'propertyIds', 'tagIds', 'categoryIds', 'seo', 'acf');
+                $data = $request->except('thumbnail', 'propertyIds', 'tagIds', 'categoryIds', 'seo', 'acf', 'author');
                 if ($request->has('slug')) {
                     $data['slug'] = Str::slug($request->slug);
                 }

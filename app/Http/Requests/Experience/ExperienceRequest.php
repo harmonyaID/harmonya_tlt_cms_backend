@@ -33,6 +33,7 @@ class ExperienceRequest extends FormRequest
             'contactInfo' => 'nullable|array',
             'contactInfo.whatsapp' => 'nullable|string',
             'contactInfo.email' => 'nullable|email',
+            'whatsapp' => 'nullable|string',
 
             'instagram' => 'nullable|string',
             'website' => 'nullable|string',
