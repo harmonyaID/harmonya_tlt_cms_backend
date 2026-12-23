@@ -13,6 +13,8 @@ class ImportExperienceContentCommand extends Command
         {path? : Folder with the EAT / PLAY folders of .docx files (default: database/migration-data/experience-content)}
         {--only= : Only the document with this name}
         {--only-empty : Only fill fields that are still empty, keep what is already there}
+        {--create-missing : Create new Experience records for documents not yet in the database}
+        {--inactive : When used with --create-missing, create new records as inactive (draft)}
         {--dry-run : Only show what would change, write nothing}';
 
     protected $description = 'Apply the experience content documents (.docx in EAT / PLAY folders) to the Experience with the same name and type: description with FAQs, excerpt, SEO title / description, FAQPage schema, and opening hours / address / Instagram / website / WhatsApp / email when those are empty.';
@@ -77,7 +79,7 @@ class ImportExperienceContentCommand extends Command
 
         $this->info(($dryRun ? '[dry run] ' : '') . 'Experience content from ' . count($docs) . ' document(s)' . ($this->option('only-empty') ? ' (only empty fields)' : ''));
 
-        [$matched, $skipped] = $importer->match($docs);
+        [$matched, $skipped, $missing] = $importer->match($docs);
 
         foreach ($matched as ['doc' => $item, 'experience' => $experience]) {
             try {
@@ -102,8 +104,30 @@ class ImportExperienceContentCommand extends Command
             }
         }
 
+        $created = [];
+        if ($this->option('create-missing') && $missing) {
+            [$created, $createSkipped, $createFailed] = $importer->createMissing($missing, !$this->option('inactive'));
+            $skipped = array_merge(
+                array_values(array_filter($skipped, fn ($msg) => !str_contains($msg, 'Experience with this name'))),
+                $createSkipped
+            );
+            $failed = array_merge($failed, $createFailed);
+
+            foreach ($created as ['doc' => $item, 'experience' => $experience, 'changes' => $changes]) {
+                $idLabel = $experience->id ? "#{$experience->id}" : '(new)';
+                $this->info(" + {$item['label']} => {$item['type']} {$idLabel} \"{$experience->name}\" [Area: " . ($item['folder'] ?: '-') . "]");
+
+                foreach ($changes as $field => $change) {
+                    $this->line("     {$field}: {$change}");
+                }
+            }
+        }
+
         $this->newLine();
         $this->info(($dryRun ? 'Would update' : 'Updated') . ': ' . count($matched));
+        if ($this->option('create-missing')) {
+            $this->info(($dryRun ? 'Would create' : 'Created') . ': ' . count($created));
+        }
 
         $this->listing('Skipped', $skipped, 'warn');
         $this->listing('Empty documents', $empty, 'warn');
