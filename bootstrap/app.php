@@ -33,5 +33,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions) {
     })
     ->withSchedule(function (Schedule $schedule) {
-
+        $schedule->command('property-variants:sync-guesty --photos')
+            ->hourly()
+            ->withoutOverlapping()
+            ->runInBackground();
     })->create();
