@@ -3,6 +3,8 @@
 namespace App\Services\Experience;
 
 use App\Models\Experience\Experience;
+use App\Models\Experience\ExperienceArea;
+use App\Models\Experience\ExperienceType;
 use App\Models\SEO\ContentSeo;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -42,6 +44,7 @@ class ExperienceContentImporter
 
         $candidates = [];
         $skipped = [];
+        $missing = [];
 
         foreach ($docs as $i => $item) {
             $name = $item['name'];
@@ -63,6 +66,7 @@ class ExperienceContentImporter
                 $other = $this->experiences->filter(fn ($e) => $this->exactKey($e->name) === $this->exactKey($name) || $this->contains($e->name, $name));
                 $skipped[$i] = "{$item['label']}: no {$item['type']} Experience with this name"
                     . ($other->isNotEmpty() ? ' (only as ' . $other->map(fn ($e) => "{$e->type?->name} #{$e->id} {$e->name}")->implode(', ') . ')' : '');
+                $missing[$i] = $item;
                 continue;
             }
 
@@ -85,8 +89,86 @@ class ExperienceContentImporter
 
         ksort($matched);
         ksort($skipped);
+        ksort($missing);
 
-        return [array_values($matched), array_values($skipped)];
+        return [array_values($matched), array_values($skipped), array_values($missing)];
+    }
+
+    /**
+     * Creates new Experience records for unmatched documents and applies their content.
+     *
+     * @return array{0: array<int,array{doc:array,experience:Experience,changes:array}>, 1: array<int,string>, 2: array<int,string>}
+     */
+    public function createMissing(array $missingDocs, bool $isActive = true): array
+    {
+        $created = [];
+        $skipped = [];
+        $failed = [];
+        $seen = [];
+
+        foreach ($missingDocs as $item) {
+            $dedupeKey = strtolower($item['type']) . ':' . $this->exactKey($item['name']);
+            if (isset($seen[$dedupeKey])) {
+                $skipped[] = "{$item['label']}: duplicate of {$seen[$dedupeKey]} in the same type";
+                continue;
+            }
+            $seen[$dedupeKey] = $item['label'];
+
+            try {
+                if ($this->dryRun) {
+                    $experience = (new Experience())->forceFill([
+                        'name' => $item['name'],
+                        'isActive' => $isActive,
+                    ]);
+                    $changes = [
+                        'description' => count($item['doc']['sections']) . ' section(s)' . ($item['doc']['faqs'] ? ', ' . count($item['doc']['faqs']) . ' FAQ(s)' : ''),
+                        'excerpt' => Str::limit((string) ($item['doc']['intro'][0]['text'] ?? ''), 60),
+                    ];
+                } else {
+                    $experience = DB::transaction(function () use ($item, $isActive) {
+                        $type = ExperienceType::whereRaw('LOWER(name) = ?', [strtolower($item['type'])])->first()
+                            ?? ExperienceType::create(['name' => $item['type']]);
+
+                        $areaId = $this->resolveAreaId($type->id, $item['folder']);
+
+                        return Experience::create([
+                            'experienceTypeId' => $type->id,
+                            'experienceAreaId' => $areaId,
+                            'name' => $item['name'],
+                            'isActive' => $isActive,
+                            'showInquiry' => false,
+                        ]);
+                    });
+
+                    $changes = $this->apply($experience, $item['doc']);
+                }
+
+                $created[] = ['doc' => $item, 'experience' => $experience, 'changes' => $changes];
+            } catch (\Throwable $e) {
+                $failed[] = "{$item['label']}: " . $e->getMessage();
+            }
+        }
+
+        return [$created, $skipped, $failed];
+    }
+
+    private function resolveAreaId(int $typeId, string $folder): ?int
+    {
+        if (trim($folder) === '') {
+            return null;
+        }
+
+        $areas = ExperienceArea::where('experienceTypeId', $typeId)->get();
+        $matched = $areas->first(fn (ExperienceArea $area) => $this->folderLikeArea($folder, $area->name));
+
+        if ($matched) {
+            return $matched->id;
+        }
+
+        return ExperienceArea::create([
+            'experienceTypeId' => $typeId,
+            'name' => $folder,
+        ])->id;
     }
 
     /** @return array<string,string> what was (or would be) changed, by field */
