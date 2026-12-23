@@ -32,7 +32,7 @@ class BoatContactFormAlgo
             DB::transaction(function () use ($request) {
 
                 $this->contactForm = BoatContactForm::create(
-                    $request->all()
+                    $request->except(['availableTimes'])
                 );
 
                 if (!$this->contactForm) {
