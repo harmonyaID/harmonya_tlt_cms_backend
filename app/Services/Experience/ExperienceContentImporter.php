@@ -25,6 +25,7 @@ class ExperienceContentImporter
     private const NAME_STOP_WORDS = ['the', 'nusa', 'lembongan', 'restaurant', 'and', 'at'];
 
     private ?Collection $experiences = null;
+    private ?Collection $contactFallbacks = null;
 
     public function __construct(private bool $dryRun = false, private bool $onlyEmpty = false)
     {
@@ -120,10 +121,8 @@ class ExperienceContentImporter
                         'name' => $item['name'],
                         'isActive' => $isActive,
                     ]);
-                    $changes = [
-                        'description' => count($item['doc']['sections']) . ' section(s)' . ($item['doc']['faqs'] ? ', ' . count($item['doc']['faqs']) . ' FAQ(s)' : ''),
-                        'excerpt' => Str::limit((string) ($item['doc']['intro'][0]['text'] ?? ''), 60),
-                    ];
+                    $experience->setRelation('type', (new ExperienceType())->forceFill(['name' => $item['type']]));
+                    $changes = $this->apply($experience, $item['doc']);
                 } else {
                     $experience = DB::transaction(function () use ($item, $isActive) {
                         $type = ExperienceType::whereRaw('LOWER(name) = ?', [strtolower($item['type'])])->first()
@@ -189,9 +188,11 @@ class ExperienceContentImporter
             $changes['excerpt'] = Str::limit($excerpt, 60);
         }
 
-        // practical information: only into empty fields
+        $fallback = $this->contactFallback($experience);
+
+        // practical information: only into empty fields (doc first, then Mapping Kontak JSON fallback)
         foreach (['openHours', 'address', 'instagram', 'website'] as $field) {
-            $value = $doc['practical'][$field] ?? null;
+            $value = ($doc['practical'][$field] ?? null) ?: ($fallback[$field] ?? null);
 
             if ($value && blank($experience->{$field})) {
                 $data[$field] = Str::limit($field === 'website' ? $this->url($value) : $value, 255, '');
@@ -201,8 +202,10 @@ class ExperienceContentImporter
 
         $contact = (array) ($experience->contactInfo ?? []);
         foreach (['whatsapp', 'email'] as $field) {
-            if (!empty($doc['practical'][$field]) && blank($contact[$field] ?? null)) {
-                $contact[$field] = $doc['practical'][$field];
+            $value = ($doc['practical'][$field] ?? null) ?: ($fallback[$field] ?? null);
+
+            if ($value && blank($contact[$field] ?? null)) {
+                $contact[$field] = $value;
                 $changes[$field] = $contact[$field];
                 $data['contactInfo'] = $contact;
             }
@@ -351,6 +354,31 @@ class ExperienceContentImporter
         }
 
         return $slug;
+    }
+
+    /**
+     * Fallback WhatsApp & Instagram from database/migration-data/experience-contacts.json
+     * (exported from the Mapping Kontak sheet).
+     */
+    private function contactFallback(Experience $experience): array
+    {
+        if ($this->contactFallbacks === null) {
+            $path = database_path('migration-data/experience-contacts.json');
+            $items = is_file($path) ? json_decode((string) file_get_contents($path), true) : [];
+            $this->contactFallbacks = collect(is_array($items) ? $items : []);
+        }
+
+        $typeName = strtolower((string) $experience->type?->name);
+        $sameType = $typeName !== ''
+            ? $this->contactFallbacks->filter(fn ($row) => strtolower((string) ($row['type'] ?? '')) === $typeName)
+            : $this->contactFallbacks;
+
+        $exact = $sameType->first(fn ($row) => $this->exactKey($row['name'] ?? '') === $this->exactKey($experience->name));
+        if ($exact) {
+            return $exact;
+        }
+
+        return $sameType->first(fn ($row) => $this->contains((string) ($row['name'] ?? ''), (string) $experience->name)) ?? [];
     }
 
     /** "Snorkel" ~ "Snorkelling", "Beach Clubs" ~ "Beach Club", "Day Spas" ~ "Day Spa". */
