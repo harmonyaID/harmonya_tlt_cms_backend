@@ -3,8 +3,12 @@
 namespace App\Models\Homepage;
 
 use App\Models\BaseModel;
+use App\Models\Blog\Blog;
+use App\Models\Property\Property;
 use App\Models\SEO\ContentSeo;
+use App\Parser\Blog\BlogParser;
 use App\Parser\Homepage\HomepageParser;
+use App\Parser\Property\PropertyParser;
 use App\Services\Constant\Storage\PathConstant;
 use App\Services\Misc\StorageUrl;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -88,7 +92,69 @@ class Homepage extends BaseModel
     {
         // resolveImages handles image keys; StorageUrl also fixes URLs
         // embedded in rich-text HTML (e.g. <img src="https://dev...">).
-        return StorageUrl::rewrite($this->resolveImages($this->value ?? []));
+        $value = StorageUrl::rewrite($this->resolveImages($this->value ?? []));
+
+        $value = $this->refreshSectionItems(
+            $value,
+            'properties',
+            fn (array $ids) => Property::with(Property::BRIEF_RELATIONS)->whereIn('id', $ids)->get()->keyBy('id'),
+            fn ($item) => PropertyParser::brief($item)
+        );
+
+        return $this->refreshSectionItems(
+            $value,
+            'blogs',
+            fn (array $ids) => Blog::with(['category', 'tags', 'categories', 'properties', 'affiliates', 'seo'])->whereIn('id', $ids)->get()->keyBy('id'),
+            fn ($item) => BlogParser::brief($item)
+        );
+    }
+
+    /**
+     * Any section's `properties` / `blogs` array stores a JSON snapshot from
+     * the CMS picker; replace each item with live brief data so updates on
+     * the source records are reflected automatically.
+     */
+    private function refreshSectionItems(array $value, string $itemKey, callable $loader, callable $parser): array
+    {
+        $allIds = [];
+        foreach ($value as $section) {
+            $items = is_array($section) ? ($section[$itemKey] ?? null) : null;
+            if (!is_array($items) || empty($items)) {
+                continue;
+            }
+
+            foreach ($items as $item) {
+                if (is_array($item) && !empty($item['id'])) {
+                    $allIds[] = $item['id'];
+                }
+            }
+        }
+
+        $allIds = array_values(array_unique($allIds));
+        if (empty($allIds)) {
+            return $value;
+        }
+
+        $records = $loader($allIds);
+
+        foreach ($value as $sectionKey => $section) {
+            $items = is_array($section) ? ($section[$itemKey] ?? null) : null;
+            if (!is_array($items) || empty($items)) {
+                continue;
+            }
+
+            $value[$sectionKey][$itemKey] = collect($items)
+                ->map(function ($item) use ($records, $parser) {
+                    $id = is_array($item) ? ($item['id'] ?? null) : null;
+                    $record = $id ? $records->get($id) : null;
+
+                    return $record ? $parser($record) : $item;
+                })
+                ->values()
+                ->all();
+        }
+
+        return $value;
     }
 
     public function imageUrl(?string $filename)
