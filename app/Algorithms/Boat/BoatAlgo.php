@@ -551,7 +551,7 @@ class BoatAlgo
                     'boatId' => $this->boat->id,
                     'groupName' => $groupName,
                     'name' => $item['name'],
-                    'value' => $item['value'],
+                    'value' => $item['value'] ?? null,
                     'order' => $item['order'] ?? $index,
                 ];
 
