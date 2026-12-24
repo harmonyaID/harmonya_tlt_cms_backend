@@ -138,6 +138,14 @@ class ExperienceArea extends BaseModel
                     $this->toValueArray($request->tagIds)
                 ));
             }
+
+            // excludeIds=1,2 or excludeIds[]=1: exclude areas with these IDs
+            if ($request->has('excludeIds') && $request->excludeIds) {
+                $query->whereNotIn(
+                    'id',
+                    $this->toValueArray($request->excludeIds)
+                );
+            }
         });
 
         // isRandom = true: random order (no order by id)

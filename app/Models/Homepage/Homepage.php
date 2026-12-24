@@ -3,8 +3,10 @@
 namespace App\Models\Homepage;
 
 use App\Models\BaseModel;
+use App\Models\Blog\Blog;
 use App\Models\Property\Property;
 use App\Models\SEO\ContentSeo;
+use App\Parser\Blog\BlogParser;
 use App\Parser\Homepage\HomepageParser;
 use App\Parser\Property\PropertyParser;
 use App\Services\Constant\Storage\PathConstant;
@@ -92,19 +94,31 @@ class Homepage extends BaseModel
         // embedded in rich-text HTML (e.g. <img src="https://dev...">).
         $value = StorageUrl::rewrite($this->resolveImages($this->value ?? []));
 
-        return $this->refreshSectionProperties($value);
+        $value = $this->refreshSectionItems(
+            $value,
+            'properties',
+            fn (array $ids) => Property::with(Property::BRIEF_RELATIONS)->whereIn('id', $ids)->get()->keyBy('id'),
+            fn ($item) => PropertyParser::brief($item)
+        );
+
+        return $this->refreshSectionItems(
+            $value,
+            'blogs',
+            fn (array $ids) => Blog::with(['category', 'tags', 'categories', 'properties', 'affiliates', 'seo'])->whereIn('id', $ids)->get()->keyBy('id'),
+            fn ($item) => BlogParser::brief($item)
+        );
     }
 
     /**
-     * Any section's `properties` array stores a JSON snapshot from the CMS
-     * picker; replace each item with live PropertyParser::brief() data so
-     * photo/title/SEO updates on Properties are reflected automatically.
+     * Any section's `properties` / `blogs` array stores a JSON snapshot from
+     * the CMS picker; replace each item with live brief data so updates on
+     * the source records are reflected automatically.
      */
-    private function refreshSectionProperties(array $value): array
+    private function refreshSectionItems(array $value, string $itemKey, callable $loader, callable $parser): array
     {
         $allIds = [];
         foreach ($value as $section) {
-            $items = is_array($section) ? ($section['properties'] ?? null) : null;
+            $items = is_array($section) ? ($section[$itemKey] ?? null) : null;
             if (!is_array($items) || empty($items)) {
                 continue;
             }
@@ -121,23 +135,20 @@ class Homepage extends BaseModel
             return $value;
         }
 
-        $properties = Property::with(Property::BRIEF_RELATIONS)
-            ->whereIn('id', $allIds)
-            ->get()
-            ->keyBy('id');
+        $records = $loader($allIds);
 
         foreach ($value as $sectionKey => $section) {
-            $items = is_array($section) ? ($section['properties'] ?? null) : null;
+            $items = is_array($section) ? ($section[$itemKey] ?? null) : null;
             if (!is_array($items) || empty($items)) {
                 continue;
             }
 
-            $value[$sectionKey]['properties'] = collect($items)
-                ->map(function ($item) use ($properties) {
+            $value[$sectionKey][$itemKey] = collect($items)
+                ->map(function ($item) use ($records, $parser) {
                     $id = is_array($item) ? ($item['id'] ?? null) : null;
-                    $property = $id ? $properties->get($id) : null;
+                    $record = $id ? $records->get($id) : null;
 
-                    return $property ? PropertyParser::brief($property) : $item;
+                    return $record ? $parser($record) : $item;
                 })
                 ->values()
                 ->all();
