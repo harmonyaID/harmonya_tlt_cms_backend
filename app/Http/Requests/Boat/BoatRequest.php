@@ -72,7 +72,7 @@ class BoatRequest extends FormRequest
             'customInformations.*.customInformations' => 'required|array',
             'customInformations.*.customInformations.*.id' => 'nullable|integer',
             'customInformations.*.customInformations.*.name' => 'required|string',
-            'customInformations.*.customInformations.*.value' => 'required|string',
+            'customInformations.*.customInformations.*.value' => 'nullable|string',
             'customInformations.*.customInformations.*.order' => 'nullable|integer',
 
             'seo' => 'nullable|array',
