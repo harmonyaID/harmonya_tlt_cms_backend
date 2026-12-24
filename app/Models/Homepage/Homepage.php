@@ -3,8 +3,10 @@
 namespace App\Models\Homepage;
 
 use App\Models\BaseModel;
+use App\Models\Property\Property;
 use App\Models\SEO\ContentSeo;
 use App\Parser\Homepage\HomepageParser;
+use App\Parser\Property\PropertyParser;
 use App\Services\Constant\Storage\PathConstant;
 use App\Services\Misc\StorageUrl;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -88,7 +90,60 @@ class Homepage extends BaseModel
     {
         // resolveImages handles image keys; StorageUrl also fixes URLs
         // embedded in rich-text HTML (e.g. <img src="https://dev...">).
-        return StorageUrl::rewrite($this->resolveImages($this->value ?? []));
+        $value = StorageUrl::rewrite($this->resolveImages($this->value ?? []));
+
+        return $this->refreshSectionProperties($value);
+    }
+
+    /**
+     * Any section's `properties` array stores a JSON snapshot from the CMS
+     * picker; replace each item with live PropertyParser::brief() data so
+     * photo/title/SEO updates on Properties are reflected automatically.
+     */
+    private function refreshSectionProperties(array $value): array
+    {
+        $allIds = [];
+        foreach ($value as $section) {
+            $items = is_array($section) ? ($section['properties'] ?? null) : null;
+            if (!is_array($items) || empty($items)) {
+                continue;
+            }
+
+            foreach ($items as $item) {
+                if (is_array($item) && !empty($item['id'])) {
+                    $allIds[] = $item['id'];
+                }
+            }
+        }
+
+        $allIds = array_values(array_unique($allIds));
+        if (empty($allIds)) {
+            return $value;
+        }
+
+        $properties = Property::with(Property::BRIEF_RELATIONS)
+            ->whereIn('id', $allIds)
+            ->get()
+            ->keyBy('id');
+
+        foreach ($value as $sectionKey => $section) {
+            $items = is_array($section) ? ($section['properties'] ?? null) : null;
+            if (!is_array($items) || empty($items)) {
+                continue;
+            }
+
+            $value[$sectionKey]['properties'] = collect($items)
+                ->map(function ($item) use ($properties) {
+                    $id = is_array($item) ? ($item['id'] ?? null) : null;
+                    $property = $id ? $properties->get($id) : null;
+
+                    return $property ? PropertyParser::brief($property) : $item;
+                })
+                ->values()
+                ->all();
+        }
+
+        return $value;
     }
 
     public function imageUrl(?string $filename)
