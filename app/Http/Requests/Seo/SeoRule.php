@@ -55,7 +55,7 @@ class SeoRule
     }
 
     /** @return string[] the feature types whose slugs must be unique together with $type */
-    private static function slugGroup(?string $type): array
+    public static function slugGroup(?string $type): array
     {
         if (!$type) {
             return [];
