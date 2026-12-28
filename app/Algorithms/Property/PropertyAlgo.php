@@ -30,6 +30,7 @@ class PropertyAlgo
         'descriptions',
         'amenityIds',
         'tagIds',
+        'experienceIds',
         'features',
         'seo',
         'acf',
@@ -144,6 +145,7 @@ class PropertyAlgo
                 $this->property->photos()->delete();
                 $this->property->amenities()->detach();
                 $this->property->tags()->detach();
+                $this->property->experiences()->detach();
 
                 if ($this->property->seo) {
                     $this->property->seo()->delete();
@@ -183,6 +185,9 @@ class PropertyAlgo
             'photos',
             'amenities',
             'tags',
+            'experiences.type.seo',
+            'experiences.tags',
+            'experiences.seo',
             'seo',
             'features',
             'acf',
@@ -294,6 +299,15 @@ class PropertyAlgo
 
         if ($request->has('tagIds') && is_array($request->tagIds)) {
             $this->property->tags()->sync($request->tagIds);
+        }
+
+        if ($request->has('experienceIds') && is_array($request->experienceIds)) {
+            $syncData = [];
+            foreach (array_values($request->experienceIds) as $index => $experienceId) {
+                $syncData[$experienceId] = ['order' => $index];
+            }
+
+            $this->property->experiences()->sync($syncData);
         }
 
         if ($request->has('features') && is_array($request->features)) {

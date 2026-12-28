@@ -3,6 +3,7 @@
 namespace App\Models\Property;
 
 use App\Models\BaseModel;
+use App\Models\Experience\Experience;
 use App\Models\SEO\ContentSeo;
 use App\Models\Setting\SettingAmenity;
 use App\Models\Setting\SettingPropertyFeature;
@@ -66,7 +67,7 @@ class Property extends BaseModel
     public const DETAIL_RELATIONS = [
         'type', 'sourceType', 'addresses', 'guestInfo', 'rooms.roomType', 'rooms.bedType',
         'availability', 'pricing', 'descriptions', 'photos', 'variants.photos', 'amenities',
-        'tags', 'seo', 'acf', 'features',
+        'tags', 'seo', 'acf', 'features', 'experiences.type.seo', 'experiences.tags', 'experiences.seo',
     ];
 
     public function variants(): HasMany
@@ -141,6 +142,13 @@ class Property extends BaseModel
         return $this->belongsToMany(Property::class, 'property_related', 'propertyId', 'relatedPropertyId')
             ->withPivot('order')
             ->orderBy('property_related.order');
+    }
+
+    public function experiences(): BelongsToMany
+    {
+        return $this->belongsToMany(Experience::class, 'property_experience', 'propertyId', 'experienceId')
+            ->withPivot('order')
+            ->orderBy('property_experience.order');
     }
 
     public function seo()
