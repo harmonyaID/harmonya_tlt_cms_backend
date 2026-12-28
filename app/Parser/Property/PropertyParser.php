@@ -154,6 +154,31 @@ class PropertyParser extends BaseParser
             })->values(),
             'bedrooms' => $data->featureValue('Bedroom'),
             'bathrooms' => $data->featureValue('Bathroom'),
+            'experienceIds' => $data->relationLoaded('experiences')
+                ? $data->experiences->pluck('id')->values()
+                : [],
+            'experiences' => $data->relationLoaded('experiences')
+                ? $data->experiences->filter(fn ($exp) => $exp->isActive)->map(function ($exp) {
+                    $type = $exp->type;
+                    return [
+                        'id' => $exp->id,
+                        'name' => $exp->name,
+                        'type' => $type ? [
+                            'id' => $type->id,
+                            'name' => $type->name,
+                            'seo' => $type->seo ? ['slug' => $type->seo->slug] : null,
+                        ] : null,
+                        'thumbnail' => $exp->thumbnailUrl(),
+                        'excerpt' => $exp->excerpt,
+                        'tags' => $exp->tags->map(fn ($tag) => [
+                            'id' => $tag->id,
+                            'name' => $tag->name,
+                        ])->values(),
+                        'seo' => SeoParser::first($exp->seo),
+                        'order' => $exp->pivot->order ?? 0,
+                    ];
+                })->values()
+                : [],
 
         ];
     }
@@ -229,6 +254,31 @@ class PropertyParser extends BaseParser
             'seo' => SeoParser::first($data->seo, config('services.sitemap.property_path', '/stay')),
             'bedrooms' => $data->featureValue('Bedroom'),
             'bathrooms' => $data->featureValue('Bathroom'),
+            'experienceIds' => $data->relationLoaded('experiences')
+                ? $data->experiences->pluck('id')->values()
+                : [],
+            'experiences' => $data->relationLoaded('experiences')
+                ? $data->experiences->filter(fn ($exp) => $exp->isActive)->map(function ($exp) {
+                    $type = $exp->type;
+                    return [
+                        'id' => $exp->id,
+                        'name' => $exp->name,
+                        'type' => $type ? [
+                            'id' => $type->id,
+                            'name' => $type->name,
+                            'seo' => $type->seo ? ['slug' => $type->seo->slug] : null,
+                        ] : null,
+                        'thumbnail' => $exp->thumbnailUrl(),
+                        'excerpt' => $exp->excerpt,
+                        'tags' => $exp->tags->map(fn ($tag) => [
+                            'id' => $tag->id,
+                            'name' => $tag->name,
+                        ])->values(),
+                        'seo' => SeoParser::first($exp->seo),
+                        'order' => $exp->pivot->order ?? 0,
+                    ];
+                })->values()
+                : [],
 
         ];
     }

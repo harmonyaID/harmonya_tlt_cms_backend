@@ -114,6 +114,9 @@ class PropertyRequest extends FormRequest
             'tagIds' => 'nullable|array',
             'tagIds.*' => 'integer|exists:property_tags,id',
 
+            'experienceIds' => 'nullable|array',
+            'experienceIds.*' => 'integer|distinct|exists:experiences,id',
+
             'features' => 'nullable|array',
             'features.*.featureId' => 'required_with:features|integer|exists:setting_property_features,id',
             'features.*.value' => 'nullable|string',
