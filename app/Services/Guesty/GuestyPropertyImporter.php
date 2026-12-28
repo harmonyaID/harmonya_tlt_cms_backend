@@ -118,7 +118,7 @@ class GuestyPropertyImporter
 
                     'propertySize' => $listing['areaSquareFeet'] ?? null,
 
-                    'statusId' => ($listing['isListed'] ?? false)
+                    'statusId' => (($listing['active'] ?? true) && ($listing['isListed'] ?? false))
                         ? PropertyStatus::ACTIVE_ID
                         : PropertyStatus::INACTIVE_ID,
 
@@ -462,6 +462,9 @@ class GuestyPropertyImporter
                 'unitTypeId' => PropertyUnitType::MULTI_UNIT_ID,
                 'occupancy' => $listing['accommodates'] ?? $parent->occupancy,
                 'currency' => $listing['prices']['currency'] ?? $parent->currency,
+                'statusId' => (($listing['active'] ?? true) && ($listing['isListed'] ?? false))
+                    ? PropertyStatus::ACTIVE_ID
+                    : PropertyStatus::INACTIVE_ID,
             ]);
 
             PropertyPricing::updateOrCreate(
@@ -689,6 +692,18 @@ class GuestyPropertyImporter
 
             $sync->syncAddressesFromFirstVariant($parent);
             $sync->syncFeaturesFromVariants($parent);
+
+            if ($parent->variants()->exists()) {
+                $hasActiveVariant = $parent->variants()
+                    ->where('statusId', PropertyStatus::ACTIVE_ID)
+                    ->exists();
+
+                $parent->update([
+                    'statusId' => $hasActiveVariant
+                        ? PropertyStatus::ACTIVE_ID
+                        : PropertyStatus::INACTIVE_ID,
+                ]);
+            }
         }
     }
 
