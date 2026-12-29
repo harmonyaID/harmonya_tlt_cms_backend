@@ -4,26 +4,30 @@ namespace App\Http\Requests\Property;
 
 use App\Http\Requests\Acf\AcfRule;
 use App\Http\Requests\Seo\SeoRule;
+use App\Http\Requests\Traits\NormalizesCommaSeparatedIds;
 use App\Models\Property\PropertyVariant;
 use Logia\Core\Validation\Support\FormRequest;
 
 class PropertyVariantRequest extends FormRequest
 {
+    use NormalizesCommaSeparatedIds;
+
     public function authorize()
     {
         return true;
     }
 
-    /** form-data sends "deleteRoomIds" as "1,2" or as a single value */
+    /** form-data sends delete*Ids as "1,2" or as a single value */
     protected function prepareForValidation(): void
     {
-        $ids = $this->input('deleteRoomIds');
-
-        if ($this->has('deleteRoomIds') && !is_array($ids)) {
-            $this->merge([
-                'deleteRoomIds' => array_values(array_filter(array_map('trim', explode(',', (string) $ids)), fn ($id) => $id !== '')),
-            ]);
-        }
+        $this->normalizeCommaSeparatedIds([
+            'deleteRoomIds',
+            'deleteAmenityIds',
+            'deleteTagIds',
+            'deleteFeatureIds',
+            'deleteAddressIds',
+            'deleteDescriptionIds',
+        ]);
     }
 
     public function rules()
@@ -124,6 +128,18 @@ class PropertyVariantRequest extends FormRequest
             'whyYoullLoveThis' => 'nullable|array',
             'whyYoullLoveThis.*.title' => 'required_with:whyYoullLoveThis|string|max:255',
             'whyYoullLoveThis.*.value' => 'nullable|string',
+            'deleteWhyYoullLoveThis' => 'nullable|boolean',
+
+            'deleteAmenityIds' => 'nullable|array',
+            'deleteAmenityIds.*' => 'integer',
+            'deleteTagIds' => 'nullable|array',
+            'deleteTagIds.*' => 'integer',
+            'deleteFeatureIds' => 'nullable|array',
+            'deleteFeatureIds.*' => 'integer',
+            'deleteAddressIds' => 'nullable|array',
+            'deleteAddressIds.*' => 'integer',
+            'deleteDescriptionIds' => 'nullable|array',
+            'deleteDescriptionIds.*' => 'integer',
 
             'seo' => 'nullable|array',
         ], SeoRule::rules('seo.', $property?->seo, PropertyVariant::class), AcfRule::rules());

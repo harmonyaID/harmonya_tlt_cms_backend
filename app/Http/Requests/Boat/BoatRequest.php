@@ -4,16 +4,26 @@ namespace App\Http\Requests\Boat;
 
 use App\Http\Requests\Acf\AcfRule;
 use App\Http\Requests\Seo\SeoRule;
+use App\Http\Requests\Traits\NormalizesCommaSeparatedIds;
 use App\Models\Boat\Boat;
 use Illuminate\Validation\Rule;
 use Logia\Core\Validation\Support\FormRequest;
 
 class BoatRequest extends FormRequest
 {
+    use NormalizesCommaSeparatedIds;
+
     public function authorize()
     {
         return true;
     }
+
+    /** form-data sends "deleteCustomInformationIds" as "1,2" or as a single value */
+    protected function prepareForValidation(): void
+    {
+        $this->normalizeCommaSeparatedIds(['deleteCustomInformationIds']);
+    }
+
 
     public function rules()
     {
@@ -74,6 +84,12 @@ class BoatRequest extends FormRequest
             'customInformations.*.customInformations.*.name' => 'required|string',
             'customInformations.*.customInformations.*.value' => 'nullable|string',
             'customInformations.*.customInformations.*.order' => 'nullable|integer',
+            'deleteCustomInformationIds' => 'nullable|array',
+            'deleteCustomInformationIds.*' => 'integer',
+            'deleteSchedule' => 'nullable|boolean',
+            'deleteCustomInformationIds' => 'nullable|array',
+            'deleteCustomInformationIds.*' => 'integer',
+            'deleteSchedule' => 'nullable|boolean',
 
             'seo' => 'nullable|array',
         ] + SeoRule::rules('seo.', $boat?->seo, Boat::class) + AcfRule::rules();

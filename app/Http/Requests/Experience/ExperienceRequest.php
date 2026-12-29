@@ -4,14 +4,27 @@ namespace App\Http\Requests\Experience;
 
 use App\Http\Requests\Acf\AcfRule;
 use App\Http\Requests\Seo\SeoRule;
+use App\Http\Requests\Traits\NormalizesCommaSeparatedIds;
 use App\Models\Experience\Experience;
 use Logia\Core\Validation\Support\FormRequest;
 
 class ExperienceRequest extends FormRequest
 {
+    use NormalizesCommaSeparatedIds;
+
     public function authorize()
     {
         return true;
+    }
+
+    /** form-data sends delete*Ids as "1,2" or as a single value */
+    protected function prepareForValidation(): void
+    {
+        $this->normalizeCommaSeparatedIds([
+            'deletePhotoIds',
+            'deleteCatalogIds',
+            'deleteTagIds',
+        ]);
     }
 
     public function rules()
@@ -55,6 +68,8 @@ class ExperienceRequest extends FormRequest
 
             'tagIds' => 'nullable|array',
             'tagIds.*' => 'integer|exists:experience_tags,id',
+            'deleteTagIds' => 'nullable|array',
+            'deleteTagIds.*' => 'integer',
 
             'catalogs' => 'nullable|array',
             'catalogs.*.id' => 'nullable|integer',
