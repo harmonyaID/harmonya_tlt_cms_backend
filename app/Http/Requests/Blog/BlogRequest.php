@@ -5,6 +5,7 @@ namespace App\Http\Requests\Blog;
 use App\Http\Requests\Acf\AcfRule;
 use App\Http\Requests\Seo\SeoRequest;
 use App\Http\Requests\Seo\SeoRule;
+use App\Http\Requests\Traits\NormalizesCommaSeparatedIds;
 use App\Models\Blog\Blog;
 use App\Models\Blog\BlogAffiliate;
 use Illuminate\Validation\Rule;
@@ -12,20 +13,25 @@ use Logia\Core\Validation\Support\FormRequest;
 
 class BlogRequest extends FormRequest
 {
+    use NormalizesCommaSeparatedIds;
+
     public function authorize()
     {
         return true;
     }
 
-    /** affiliateIds may come from form-data as text: "1,2" -> [1, 2]. */
+    /** affiliateIds and delete*Ids may come from form-data as text: "1,2" -> [1, 2]. */
     protected function prepareForValidation()
     {
-        $value = $this->input('affiliateIds');
+        $this->normalizeCommaSeparatedIds([
+            'affiliateIds',
+            'deleteCategoryIds',
+            'deleteTagIds',
+            'deletePropertyIds',
+            'deleteAffiliateIds',
+        ]);
 
-        if (is_string($value) && trim($value) !== '') {
-            $value = array_values(array_filter(array_map('trim', explode(',', $value)), 'strlen'));
-            $this->merge(['affiliateIds' => $value]);
-        }
+        $value = $this->input('affiliateIds');
 
         // The blog detail returns assigned + "applied to all" affiliates, and the
         // admin form sends them all back. Applied-to-all ones show on every blog
@@ -86,6 +92,15 @@ class BlogRequest extends FormRequest
 
             'tagIds' => 'nullable|array',
             'tagIds.*' => 'integer|exists:blog_tags,id',
+
+            'deleteCategoryIds' => 'nullable|array',
+            'deleteCategoryIds.*' => 'integer',
+            'deleteTagIds' => 'nullable|array',
+            'deleteTagIds.*' => 'integer',
+            'deletePropertyIds' => 'nullable|array',
+            'deletePropertyIds.*' => 'integer',
+            'deleteAffiliateIds' => 'nullable|array',
+            'deleteAffiliateIds.*' => 'integer',
 
             'seo' => 'nullable|array',
         ], SeoRule::rules('seo.', $blog?->seo, Blog::class), AcfRule::rules());

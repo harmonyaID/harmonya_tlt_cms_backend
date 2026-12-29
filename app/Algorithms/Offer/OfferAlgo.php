@@ -30,7 +30,7 @@ class OfferAlgo
 
             DB::transaction(function () use ($request) {
 
-                $data = $request->except('thumbnail', 'propertyIds', 'tagIds', 'categoryIds', 'seo', 'acf', 'author');
+                $data = $request->except('thumbnail', 'propertyIds', 'deletePropertyIds', 'tagIds', 'deleteTagIds', 'categoryIds', 'deleteCategoryIds', 'seo', 'acf', 'author');
                 $data['slug'] = Str::slug($request->slug ?: $request->title);
                 $data['publishedAt'] = $request->publishedAt ?: now();
 
@@ -44,11 +44,23 @@ class OfferAlgo
                     $this->offer->save();
                 }
 
+                if ($request->filled('deletePropertyIds')) {
+                    $this->offer->properties()->detach((array) $request->deletePropertyIds);
+                }
+
                 if ($request->has('propertyIds') && is_array($request->propertyIds)) {
                     $this->offer->properties()->sync($request->propertyIds);
                 }
 
+                if ($request->filled('deleteCategoryIds')) {
+                    $this->offer->categories()->detach((array) $request->deleteCategoryIds);
+                }
+
                 $this->syncCategories($request);
+
+                if ($request->filled('deleteTagIds')) {
+                    $this->offer->tags()->detach((array) $request->deleteTagIds);
+                }
 
                 // "tagIds" sent empty removes every tag (multipart/form-data cannot send an empty array)
                 if ($request->has('tagIds')) {
@@ -77,7 +89,7 @@ class OfferAlgo
 
             DB::transaction(function () use ($request) {
 
-                $data = $request->except('thumbnail', 'propertyIds', 'tagIds', 'categoryIds', 'seo', 'acf', 'author');
+                $data = $request->except('thumbnail', 'propertyIds', 'deletePropertyIds', 'tagIds', 'deleteTagIds', 'categoryIds', 'deleteCategoryIds', 'seo', 'acf', 'author');
                 if ($request->has('slug')) {
                     $data['slug'] = Str::slug($request->slug);
                 }
@@ -100,11 +112,23 @@ class OfferAlgo
                     $this->offer->save();
                 }
 
+                if ($request->filled('deletePropertyIds')) {
+                    $this->offer->properties()->detach((array) $request->deletePropertyIds);
+                }
+
                 if ($request->has('propertyIds') && is_array($request->propertyIds)) {
                     $this->offer->properties()->sync($request->propertyIds);
                 }
 
+                if ($request->filled('deleteCategoryIds')) {
+                    $this->offer->categories()->detach((array) $request->deleteCategoryIds);
+                }
+
                 $this->syncCategories($request);
+
+                if ($request->filled('deleteTagIds')) {
+                    $this->offer->tags()->detach((array) $request->deleteTagIds);
+                }
 
                 // "tagIds" sent empty removes every tag (multipart/form-data cannot send an empty array)
                 if ($request->has('tagIds')) {

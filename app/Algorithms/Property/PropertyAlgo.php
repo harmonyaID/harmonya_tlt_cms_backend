@@ -22,19 +22,26 @@ class PropertyAlgo
 {
     protected array $nestedKeys = [
         'addresses',
+        'deleteAddressIds',
         'guestInfo',
         'rooms',
         'deleteRoomIds',
         'availability',
         'pricing',
         'descriptions',
+        'deleteDescriptionIds',
         'amenityIds',
+        'deleteAmenityIds',
         'tagIds',
+        'deleteTagIds',
         'experienceIds',
+        'deleteExperienceIds',
         'features',
+        'deleteFeatureIds',
         'seo',
         'acf',
         'deleteFloorplanImage',
+        'deleteWhyYoullLoveThis',
         'isNewVilla',
     ];
 
@@ -226,6 +233,15 @@ class PropertyAlgo
 
     private function syncNested(Request $request)
     {
+        if ($request->boolean('deleteWhyYoullLoveThis')) {
+            $this->property->whyYoullLoveThis = [];
+            $this->property->save();
+        }
+
+        if ($request->filled('deleteAddressIds')) {
+            $this->property->addresses()->whereIn('id', (array) $request->deleteAddressIds)->delete();
+        }
+
         if ($request->has('addresses') && is_array($request->addresses)) {
             $this->property->addresses()->delete();
 
@@ -279,6 +295,10 @@ class PropertyAlgo
             );
         }
 
+        if ($request->filled('deleteDescriptionIds')) {
+            $this->property->descriptions()->whereIn('id', (array) $request->deleteDescriptionIds)->delete();
+        }
+
         if ($request->has('descriptions') && is_array($request->descriptions)) {
             $this->property->descriptions()->delete();
 
@@ -293,12 +313,24 @@ class PropertyAlgo
             }
         }
 
+        if ($request->filled('deleteAmenityIds')) {
+            $this->property->amenities()->detach((array) $request->deleteAmenityIds);
+        }
+
         if ($request->has('amenityIds') && is_array($request->amenityIds)) {
             $this->property->amenities()->sync($request->amenityIds);
         }
 
+        if ($request->filled('deleteTagIds')) {
+            $this->property->tags()->detach((array) $request->deleteTagIds);
+        }
+
         if ($request->has('tagIds') && is_array($request->tagIds)) {
             $this->property->tags()->sync($request->tagIds);
+        }
+
+        if ($request->filled('deleteExperienceIds')) {
+            $this->property->experiences()->detach((array) $request->deleteExperienceIds);
         }
 
         if ($request->has('experienceIds') && is_array($request->experienceIds)) {
@@ -308,6 +340,10 @@ class PropertyAlgo
             }
 
             $this->property->experiences()->sync($syncData);
+        }
+
+        if ($request->filled('deleteFeatureIds')) {
+            $this->property->features()->detach((array) $request->deleteFeatureIds);
         }
 
         if ($request->has('features') && is_array($request->features)) {

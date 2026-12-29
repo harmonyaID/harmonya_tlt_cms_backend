@@ -35,6 +35,7 @@ class ExperienceAreaAlgo
                 $this->experienceArea = ExperienceArea::create(
                     $request->except([
                         'customInformations',
+                        'deleteCustomInformations',
                         'featuredImage',
                         'mapImage',
                         'banner',
@@ -42,6 +43,11 @@ class ExperienceAreaAlgo
                         'deleteMapImage',
                         'deleteBanner',
                         'tagIds',
+                        'deleteTagIds',
+                        'deleteExperienceSection1Ids',
+                        'deleteExperienceSection2Ids',
+                        'deletePropertyIds',
+                        'deleteBlogIds',
                         'seo',
                         'experienceSection1TypeId',
                         'experienceSection2TypeId',
@@ -52,8 +58,44 @@ class ExperienceAreaAlgo
                     errExperienceAreaSave();
                 }
 
+                if ($request->boolean('deleteCustomInformations')) {
+                    $oldIcons = $this->experienceArea->customInformationIcons();
+                    $this->experienceArea->customInformations = null;
+                    $this->experienceArea->save();
+
+                    foreach ($oldIcons as $icon) {
+                        $this->deleteImage($icon);
+                    }
+                }
+
                 $this->saveCustomInformations($request);
+
+                if ($request->filled('deleteTagIds')) {
+                    $this->experienceArea->tags()->detach((array) $request->deleteTagIds);
+                }
+
                 $this->saveTags($request);
+
+                $sectionDeletes = [
+                    'deleteExperienceSection1Ids' => 'experienceSection1Ids',
+                    'deleteExperienceSection2Ids' => 'experienceSection2Ids',
+                    'deletePropertyIds' => 'propertyIds',
+                    'deleteBlogIds' => 'blogIds',
+                ];
+                $sectionUpdated = false;
+                foreach ($sectionDeletes as $deleteKey => $column) {
+                    if ($request->filled($deleteKey)) {
+                        $deleteIds = array_map('intval', (array) $request->input($deleteKey));
+                        $this->experienceArea->{$column} = array_values(array_filter(
+                            (array) ($this->experienceArea->{$column} ?? []),
+                            static fn ($id) => ! in_array((int) $id, $deleteIds, true)
+                        ));
+                        $sectionUpdated = true;
+                    }
+                }
+                if ($sectionUpdated) {
+                    $this->experienceArea->save();
+                }
 
                 if (
                     $request->hasFile('featuredImage') &&
@@ -121,6 +163,7 @@ class ExperienceAreaAlgo
                 $this->experienceArea->update(
                     $request->except([
                         'customInformations',
+                        'deleteCustomInformations',
                         'featuredImage',
                         'mapImage',
                         'banner',
@@ -128,14 +171,55 @@ class ExperienceAreaAlgo
                         'deleteMapImage',
                         'deleteBanner',
                         'tagIds',
+                        'deleteTagIds',
+                        'deleteExperienceSection1Ids',
+                        'deleteExperienceSection2Ids',
+                        'deletePropertyIds',
+                        'deleteBlogIds',
                         'seo',
                         'experienceSection1TypeId',
                         'experienceSection2TypeId',
                     ])
                 );
 
+                if ($request->boolean('deleteCustomInformations')) {
+                    $oldIcons = $this->experienceArea->customInformationIcons();
+                    $this->experienceArea->customInformations = null;
+                    $this->experienceArea->save();
+
+                    foreach ($oldIcons as $icon) {
+                        $this->deleteImage($icon);
+                    }
+                }
+
                 $this->saveCustomInformations($request);
+
+                if ($request->filled('deleteTagIds')) {
+                    $this->experienceArea->tags()->detach((array) $request->deleteTagIds);
+                }
+
                 $this->saveTags($request);
+
+                $sectionDeletes = [
+                    'deleteExperienceSection1Ids' => 'experienceSection1Ids',
+                    'deleteExperienceSection2Ids' => 'experienceSection2Ids',
+                    'deletePropertyIds' => 'propertyIds',
+                    'deleteBlogIds' => 'blogIds',
+                ];
+                $sectionUpdated = false;
+                foreach ($sectionDeletes as $deleteKey => $column) {
+                    if ($request->filled($deleteKey)) {
+                        $deleteIds = array_map('intval', (array) $request->input($deleteKey));
+                        $this->experienceArea->{$column} = array_values(array_filter(
+                            (array) ($this->experienceArea->{$column} ?? []),
+                            static fn ($id) => ! in_array((int) $id, $deleteIds, true)
+                        ));
+                        $sectionUpdated = true;
+                    }
+                }
+                if ($sectionUpdated) {
+                    $this->experienceArea->save();
+                }
 
                 if ($request->boolean('deleteFeaturedImage')) {
                     $this->deleteImage(

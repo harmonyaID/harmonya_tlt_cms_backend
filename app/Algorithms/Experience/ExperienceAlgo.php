@@ -39,6 +39,7 @@ class ExperienceAlgo
                     'catalogs',
                     'deleteCatalogIds',
                     'tagIds',
+                    'deleteTagIds',
                     'seo',
                     'acf',
                     'whatsapp',
@@ -70,6 +71,10 @@ class ExperienceAlgo
 
                 if ($request->hasFile('photos')) {
                     $this->uploadPhotos($request);
+                }
+
+                if ($request->filled('deleteTagIds')) {
+                    $this->experience->tags()->detach((array) $request->deleteTagIds);
                 }
 
                 if ($request->has('tagIds') && is_array($request->tagIds)) {
@@ -120,6 +125,7 @@ class ExperienceAlgo
                     'catalogs',
                     'deleteCatalogIds',
                     'tagIds',
+                    'deleteTagIds',
                     'seo',
                     'acf',
                     'whatsapp',
@@ -154,6 +160,10 @@ class ExperienceAlgo
 
                 if ($request->hasFile('photos')) {
                     $this->uploadPhotos($request);
+                }
+
+                if ($request->filled('deleteTagIds')) {
+                    $this->experience->tags()->detach((array) $request->deleteTagIds);
                 }
 
                 if ($request->has('tagIds') && is_array($request->tagIds)) {

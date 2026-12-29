@@ -42,6 +42,8 @@ class BoatAlgo
                     'deleteFeaturedImage',
                     'deleteMapImage',
                     'customInformations',
+                    'deleteCustomInformationIds',
+                    'deleteSchedule',
                     'seo',
                     'acf',
                 ]));
@@ -119,6 +121,8 @@ class BoatAlgo
                     'deleteFeaturedImage',
                     'deleteMapImage',
                     'customInformations',
+                    'deleteCustomInformationIds',
+                    'deleteSchedule',
                     'seo',
                     'acf',
                 ])
@@ -206,6 +210,17 @@ class BoatAlgo
 
                 $this->boat->mapImage = $this->uploadMapImage($request);
                 $this->boat->save();
+            }
+
+            if ($request->boolean('deleteSchedule')) {
+                $this->boat->schedule = [];
+                $this->boat->save();
+            }
+
+            if ($request->filled('deleteCustomInformationIds')) {
+                $this->boat->customInformations()
+                    ->whereIn('id', (array) $request->deleteCustomInformationIds)
+                    ->delete();
             }
 
             if ($request->has('customInformations')) {

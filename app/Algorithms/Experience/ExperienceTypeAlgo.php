@@ -25,9 +25,13 @@ class ExperienceTypeAlgo
         try {
             DB::transaction(function () use ($request) {
                 $this->experienceType = ExperienceType::create(
-                    $request->except(['featuredImage', 'banner', 'deleteFeaturedImage', 'deleteBanner', 'blogIds']) + created_by()
+                    $request->except(['featuredImage', 'banner', 'deleteFeaturedImage', 'deleteBanner', 'blogIds', 'deleteBlogIds']) + created_by()
                 );
                 if (!$this->experienceType) errExperienceTypeSave();
+
+                if ($request->filled('deleteBlogIds')) {
+                    $this->experienceType->blogs()->detach((array) $request->deleteBlogIds);
+                }
 
                 if ($request->has('blogIds') && is_array($request->blogIds)) {
                     $this->experienceType->blogs()->sync($request->blogIds);
@@ -59,7 +63,7 @@ class ExperienceTypeAlgo
         try {
             DB::transaction(function () use ($request) {
                 $this->experienceType->update(
-                    $request->except(['featuredImage', 'banner', 'deleteFeaturedImage', 'deleteBanner', 'blogIds'])
+                    $request->except(['featuredImage', 'banner', 'deleteFeaturedImage', 'deleteBanner', 'blogIds', 'deleteBlogIds'])
                 );
 
                 if ($request->boolean('deleteFeaturedImage')) {
@@ -84,6 +88,10 @@ class ExperienceTypeAlgo
                     $this->deleteImage($this->experienceType->banner);
                     $this->experienceType->banner = $this->uploadImage($request->file('banner'), 'banner');
                     $this->experienceType->save();
+                }
+
+                if ($request->filled('deleteBlogIds')) {
+                    $this->experienceType->blogs()->detach((array) $request->deleteBlogIds);
                 }
 
                 if ($request->has('blogIds') && is_array($request->blogIds)) {
