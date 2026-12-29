@@ -1,0 +1,626 @@
+[
+  {
+    "nickname": "Andaya House",
+    "sourceType": "Bookeasy",
+    "status": "Active",
+    "features": {
+      "Bed": 4,
+      "Bedroom": 4,
+      "Bathroom": 4,
+      "Guest": 8
+    },
+    "action": null
+  },
+  {
+    "nickname": "Aqua Nusa",
+    "sourceType": "Bookeasy",
+    "status": "Active",
+    "features": {
+      "Bed": 3,
+      "Bedroom": 3,
+      "Bathroom": 3,
+      "Guest": 7
+    },
+    "action": null
+  },
+  {
+    "nickname": "Arna Suites & Ocean Lounge",
+    "sourceType": "Bookeasy",
+    "status": "Active",
+    "features": {
+      "Bed": 1,
+      "Bedroom": 1,
+      "Bathroom": 1,
+      "Guest": 2
+    },
+    "action": null
+  },
+  {
+    "nickname": "Batu Karang Resort",
+    "sourceType": "Bookeasy",
+    "status": "Active",
+    "features": {
+      "Bed": 3,
+      "Bedroom": 2,
+      "Bathroom": 2,
+      "Guest": 5
+    },
+    "action": null
+  },
+  {
+    "nickname": "Beach House at Lago",
+    "sourceType": "Bookeasy",
+    "status": "Active",
+    "features": {
+      "Bed": 5,
+      "Bedroom": 5,
+      "Bathroom": 5,
+      "Guest": 10
+    },
+    "action": null
+  },
+  {
+    "nickname": "Beach Tonic",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 4,
+      "Bedroom": 4,
+      "Bathroom": 4,
+      "Guest": 9
+    },
+    "action": null
+  },
+  {
+    "nickname": "Beach Tonic Dua",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 2,
+      "Bedroom": 2,
+      "Bathroom": 2,
+      "Guest": 4
+    },
+    "action": null
+  },
+  {
+    "nickname": "Casa Batu",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 4,
+      "Bedroom": 4,
+      "Bathroom": 4,
+      "Guest": 9
+    },
+    "action": null
+  },
+  {
+    "nickname": "Cliff Villas",
+    "sourceType": "Bookeasy",
+    "status": "Inactive",
+    "features": {
+      "Bed": null,
+      "Bedroom": null,
+      "Bathroom": null,
+      "Guest": null
+    },
+    "action": "delete"
+  },
+  {
+    "nickname": "Gecko Villa & Bungalows",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 3,
+      "Bedroom": 2,
+      "Bathroom": 1,
+      "Guest": 4
+    },
+    "action": null
+  },
+  {
+    "nickname": "Good Day Villas",
+    "sourceType": "Bookeasy",
+    "status": "Active",
+    "features": {
+      "Bed": 2,
+      "Bedroom": 2,
+      "Bathroom": 2,
+      "Guest": 4
+    },
+    "action": null
+  },
+  {
+    "nickname": "Hai Tide Beach Resort",
+    "sourceType": "Bookeasy",
+    "status": "Active",
+    "features": {
+      "Bed": 3,
+      "Bedroom": 2,
+      "Bathroom": 2,
+      "Guest": 6
+    },
+    "action": null
+  },
+  {
+    "nickname": "Jati Indah Villas",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 3,
+      "Bedroom": 3,
+      "Bathroom": 3,
+      "Guest": 6
+    },
+    "action": null
+  },
+  {
+    "nickname": "Jipsi Beach House",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 4,
+      "Bedroom": 4,
+      "Bathroom": 4,
+      "Guest": 12
+    },
+    "action": null
+  },
+  {
+    "nickname": "KALM LEMBONGAN",
+    "sourceType": "Bookeasy",
+    "status": "Active",
+    "features": {
+      "Bed": 1,
+      "Bedroom": 1,
+      "Bathroom": 1,
+      "Guest": 2
+    },
+    "action": null
+  },
+  {
+    "nickname": "Lembongan Hilltop Private Retreat Villa",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 4,
+      "Bedroom": 4,
+      "Bathroom": 4,
+      "Guest": 8
+    },
+    "action": null
+  },
+  {
+    "nickname": "Lembongan Island Beach Villas",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 3,
+      "Bedroom": 3,
+      "Bathroom": 3,
+      "Guest": 8
+    },
+    "action": null
+  },
+  {
+    "nickname": "Linda Beach Resort",
+    "sourceType": "Bookeasy",
+    "status": "Active",
+    "features": {
+      "Bed": 1,
+      "Bedroom": 1,
+      "Bathroom": 1,
+      "Guest": 3
+    },
+    "action": null
+  },
+  {
+    "nickname": "MAISON AURELIA",
+    "sourceType": "Bookeasy",
+    "status": "Inactive",
+    "features": {
+      "Bed": null,
+      "Bedroom": null,
+      "Bathroom": null,
+      "Guest": null
+    },
+    "action": "delete"
+  },
+  {
+    "nickname": "Morin Resort",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 3,
+      "Bedroom": 2,
+      "Bathroom": 2,
+      "Guest": 5
+    },
+    "action": null
+  },
+  {
+    "nickname": "Ohana's Boutique Resort",
+    "sourceType": "Bookeasy",
+    "status": "Active",
+    "features": {
+      "Bed": 3,
+      "Bedroom": 3,
+      "Bathroom": 3,
+      "Guest": 6
+    },
+    "action": null
+  },
+  {
+    "nickname": "Sahana Villa",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 2,
+      "Bedroom": 2,
+      "Bathroom": 1,
+      "Guest": 4
+    },
+    "action": null
+  },
+  {
+    "nickname": "Sea Shanty",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 1,
+      "Bedroom": 1,
+      "Bathroom": 1,
+      "Guest": 2
+    },
+    "action": null
+  },
+  {
+    "nickname": "Seaview Private Villas",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 4,
+      "Bedroom": 3,
+      "Bathroom": 2,
+      "Guest": 6
+    },
+    "action": null
+  },
+  {
+    "nickname": "Tenang Villas",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 3,
+      "Bedroom": 3,
+      "Bathroom": 2,
+      "Guest": 6
+    },
+    "action": null
+  },
+  {
+    "nickname": "Testing",
+    "sourceType": "Guesty",
+    "status": "Inactive",
+    "features": {
+      "Bed": null,
+      "Bedroom": null,
+      "Bathroom": null,
+      "Guest": null
+    },
+    "action": "delete"
+  },
+  {
+    "nickname": "The Palms Ceningan",
+    "sourceType": "Bookeasy",
+    "status": "Active",
+    "features": {
+      "Bed": 2,
+      "Bedroom": 2,
+      "Bathroom": 2,
+      "Guest": 5
+    },
+    "action": null
+  },
+  {
+    "nickname": "The Shambala",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 5,
+      "Bedroom": 5,
+      "Bathroom": 5,
+      "Guest": 14
+    },
+    "action": null
+  },
+  {
+    "nickname": "Tropica Tranquility",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 3,
+      "Bedroom": 2,
+      "Bathroom": 2,
+      "Guest": 4
+    },
+    "action": null
+  },
+  {
+    "nickname": "Villa Bahagia",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 4,
+      "Bedroom": 4,
+      "Bathroom": 4,
+      "Guest": 10
+    },
+    "action": null
+  },
+  {
+    "nickname": "Villa Cahaya",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 5,
+      "Bedroom": 5,
+      "Bathroom": 5,
+      "Guest": 10
+    },
+    "action": null
+  },
+  {
+    "nickname": "Villa Celagi",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 4,
+      "Bedroom": 4,
+      "Bathroom": 4,
+      "Guest": 9
+    },
+    "action": null
+  },
+  {
+    "nickname": "Villa Chama",
+    "sourceType": "Guesty",
+    "status": "Inactive",
+    "features": {
+      "Bed": null,
+      "Bedroom": null,
+      "Bathroom": null,
+      "Guest": null
+    },
+    "action": "delete"
+  },
+  {
+    "nickname": "Villa Coral",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 4,
+      "Bedroom": 4,
+      "Bathroom": 4,
+      "Guest": 9
+    },
+    "action": null
+  },
+  {
+    "nickname": "Villa Kasih",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 3,
+      "Bedroom": 3,
+      "Bathroom": 3,
+      "Guest": 7
+    },
+    "action": null
+  },
+  {
+    "nickname": "Villa Katoni",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 4,
+      "Bedroom": 4,
+      "Bathroom": 4,
+      "Guest": 8
+    },
+    "action": null
+  },
+  {
+    "nickname": "Villa Kingfisher",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 2,
+      "Bedroom": 2,
+      "Bathroom": 2,
+      "Guest": 4
+    },
+    "action": null
+  },
+  {
+    "nickname": "Villa Kokomo",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 2,
+      "Bedroom": 2,
+      "Bathroom": 2,
+      "Guest": 4
+    },
+    "action": null
+  },
+  {
+    "nickname": "Villa Lagarto",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 2,
+      "Bedroom": 2,
+      "Bathroom": 2,
+      "Guest": 4
+    },
+    "action": null
+  },
+  {
+    "nickname": "Villa Madu",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 1,
+      "Bedroom": 1,
+      "Bathroom": 1,
+      "Guest": 2
+    },
+    "action": null
+  },
+  {
+    "nickname": "Villa Madu Dua",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 3,
+      "Bedroom": 2,
+      "Bathroom": 2,
+      "Guest": 5
+    },
+    "action": null
+  },
+  {
+    "nickname": "Villa Nomadas",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 7,
+      "Bedroom": 7,
+      "Bathroom": 7,
+      "Guest": 16
+    },
+    "action": null
+  },
+  {
+    "nickname": "Villa Ocean Blue",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 4,
+      "Bedroom": 4,
+      "Bathroom": 4,
+      "Guest": 8
+    },
+    "action": null
+  },
+  {
+    "nickname": "Villa Pantai",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 6,
+      "Bedroom": 6,
+      "Bathroom": 6,
+      "Guest": 18
+    },
+    "action": null
+  },
+  {
+    "nickname": "Villa Samudera",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 3,
+      "Bedroom": 3,
+      "Bathroom": 3,
+      "Guest": 7
+    },
+    "action": null
+  },
+  {
+    "nickname": "Villa Sayang",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 7,
+      "Bedroom": 7,
+      "Bathroom": 7,
+      "Guest": 16
+    },
+    "action": null
+  },
+  {
+    "nickname": "Villa Tanjung",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 6,
+      "Bedroom": 6,
+      "Bathroom": 6,
+      "Guest": 14
+    },
+    "action": null
+  },
+  {
+    "nickname": "Villa Test",
+    "sourceType": "Guesty",
+    "status": "Inactive",
+    "features": {
+      "Bed": null,
+      "Bedroom": null,
+      "Bathroom": null,
+      "Guest": null
+    },
+    "action": "delete"
+  },
+  {
+    "nickname": "Villa Tranquilla",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 4,
+      "Bedroom": 4,
+      "Bathroom": 4,
+      "Guest": 12
+    },
+    "action": null
+  },
+  {
+    "nickname": "Villa Utopia",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 3,
+      "Bedroom": 3,
+      "Bathroom": 2,
+      "Guest": 6
+    },
+    "action": null
+  },
+  {
+    "nickname": "White Horse Resort",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 2,
+      "Bedroom": 2,
+      "Bathroom": 2,
+      "Guest": 3
+    },
+    "action": null
+  },
+  {
+    "nickname": "White Orchid Villa",
+    "sourceType": "Guesty",
+    "status": "Active",
+    "features": {
+      "Bed": 6,
+      "Bedroom": 4,
+      "Bathroom": 3,
+      "Guest": 8
+    },
+    "action": null
+  }
+]
