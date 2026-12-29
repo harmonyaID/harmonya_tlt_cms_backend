@@ -52,12 +52,22 @@ class PropertyVariantPhotoAlgo
 
             $photos = DB::transaction(function () use ($request) {
 
-                $captions = $request->input('captions', []);
-                $order = (int) $this->property->photos()->max('order');
+                $nextOrder = (int) $this->property->photos()->max('order');
 
                 $photos = [];
-                foreach ($request->file('photos', []) as $index => $image) {
-                    $photos[] = $this->storePhoto($image, $captions[$index] ?? null, ++$order);
+                foreach ($request->file('photos', []) as $index => $fileItem) {
+                    $image = $fileItem['photo'] ?? null;
+                    if (! $image instanceof UploadedFile) {
+                        continue;
+                    }
+
+                    $item = $request->input("photos.{$index}", []);
+                    $caption = $item['caption'] ?? null;
+                    $order = isset($item['order']) && $item['order'] !== ''
+                        ? (int) $item['order']
+                        : ++$nextOrder;
+
+                    $photos[] = $this->storePhoto($image, $caption, $order);
                 }
 
                 activity()->setCausedBy()
