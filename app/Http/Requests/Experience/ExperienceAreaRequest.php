@@ -2,13 +2,28 @@
 
 namespace App\Http\Requests\Experience;
 
+use App\Http\Requests\Traits\NormalizesCommaSeparatedIds;
 use Logia\Core\Validation\Support\FormRequest;
 
 class ExperienceAreaRequest extends FormRequest
 {
+    use NormalizesCommaSeparatedIds;
+
     public function authorize()
     {
         return true;
+    }
+
+    /** form-data sends delete*Ids as "1,2" or as a single value */
+    protected function prepareForValidation(): void
+    {
+        $this->normalizeCommaSeparatedIds([
+            'deleteTagIds',
+            'deleteExperienceSection1Ids',
+            'deleteExperienceSection2Ids',
+            'deletePropertyIds',
+            'deleteBlogIds',
+        ]);
     }
 
     public function rules()
@@ -51,6 +66,17 @@ class ExperienceAreaRequest extends FormRequest
 
             'tagIds' => 'nullable|array',
             'tagIds.*' => 'integer|exists:experience_tags,id',
+            'deleteCustomInformations' => 'nullable|boolean',
+            'deleteTagIds' => 'nullable|array',
+            'deleteTagIds.*' => 'integer',
+            'deleteExperienceSection1Ids' => 'nullable|array',
+            'deleteExperienceSection1Ids.*' => 'integer',
+            'deleteExperienceSection2Ids' => 'nullable|array',
+            'deleteExperienceSection2Ids.*' => 'integer',
+            'deletePropertyIds' => 'nullable|array',
+            'deletePropertyIds.*' => 'integer',
+            'deleteBlogIds' => 'nullable|array',
+            'deleteBlogIds.*' => 'integer',
         ];
     }
 

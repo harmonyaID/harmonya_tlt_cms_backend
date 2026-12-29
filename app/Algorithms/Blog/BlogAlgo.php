@@ -33,12 +33,16 @@ class BlogAlgo
                 $data = $request->except(
                     'thumbnail',
                     'tagIds',
+                    'deleteTagIds',
                     'categoryIds',
+                    'deleteCategoryIds',
                     'propertyIds',
+                    'deletePropertyIds',
                     'promoBanner',
                     'promoBannerUrl',
                     'deletePromoBanner',
                     'affiliateIds',
+                    'deleteAffiliateIds',
                     'deleteThumbnail',
                     'seo',
                     'acf'
@@ -59,6 +63,10 @@ class BlogAlgo
                     errBlogSave();
                 }
 
+                if ($request->filled('deleteCategoryIds')) {
+                    $this->blog->categories()->detach((array) $request->deleteCategoryIds);
+                }
+
                 if ($request->has('categoryIds')) {
                     $categoryIds = $request->input('categoryIds', []);
 
@@ -67,9 +75,17 @@ class BlogAlgo
                     );
                 }
 
+                if ($request->filled('deleteAffiliateIds')) {
+                    $this->blog->affiliates()->detach((array) $request->deleteAffiliateIds);
+                }
+
                 // affiliateIds sent empty removes every assigned affiliate (multipart/form-data cannot send an empty array)
                 if ($request->has('affiliateIds')) {
                     $this->blog->affiliates()->sync((array) ($request->affiliateIds ?: []));
+                }
+
+                if ($request->filled('deletePropertyIds')) {
+                    $this->blog->properties()->detach((array) $request->deletePropertyIds);
                 }
 
                 if ($request->has('propertyIds')) {
@@ -90,6 +106,10 @@ class BlogAlgo
                         $this->uploadThumbnail($request);
 
                     $this->blog->save();
+                }
+
+                if ($request->filled('deleteTagIds')) {
+                    $this->blog->tags()->detach((array) $request->deleteTagIds);
                 }
 
                 if ($request->has('tagIds')) {
@@ -132,12 +152,16 @@ class BlogAlgo
                 $data = $request->except(
                     'thumbnail',
                     'tagIds',
+                    'deleteTagIds',
                     'categoryIds',
+                    'deleteCategoryIds',
                     'propertyIds',
+                    'deletePropertyIds',
                     'promoBanner',
                     'promoBannerUrl',
                     'deletePromoBanner',
                     'affiliateIds',
+                    'deleteAffiliateIds',
                     'deleteThumbnail',
                     'seo',
                     'acf'
@@ -153,6 +177,10 @@ class BlogAlgo
 
                 $this->blog->update($data);
 
+                if ($request->filled('deleteCategoryIds')) {
+                    $this->blog->categories()->detach((array) $request->deleteCategoryIds);
+                }
+
                 if ($request->has('categoryIds')) {
                     $categoryIds = $request->input('categoryIds', []);
 
@@ -161,9 +189,17 @@ class BlogAlgo
                     );
                 }
 
+                if ($request->filled('deleteAffiliateIds')) {
+                    $this->blog->affiliates()->detach((array) $request->deleteAffiliateIds);
+                }
+
                 // affiliateIds sent empty removes every assigned affiliate (multipart/form-data cannot send an empty array)
                 if ($request->has('affiliateIds')) {
                     $this->blog->affiliates()->sync((array) ($request->affiliateIds ?: []));
+                }
+
+                if ($request->filled('deletePropertyIds')) {
+                    $this->blog->properties()->detach((array) $request->deletePropertyIds);
                 }
 
                 if ($request->has('propertyIds')) {
@@ -201,6 +237,10 @@ class BlogAlgo
 
                     $this->blog->thumbnail = null;
                     $this->blog->save();
+                }
+
+                if ($request->filled('deleteTagIds')) {
+                    $this->blog->tags()->detach((array) $request->deleteTagIds);
                 }
 
                 if ($request->has('tagIds')) {

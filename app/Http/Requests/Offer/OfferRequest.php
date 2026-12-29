@@ -4,27 +4,30 @@ namespace App\Http\Requests\Offer;
 
 use App\Http\Requests\Acf\AcfRule;
 use App\Http\Requests\Seo\SeoRule;
+use App\Http\Requests\Traits\NormalizesCommaSeparatedIds;
 use App\Models\Offer\Offer;
 use Illuminate\Validation\Rule;
 use Logia\Core\Validation\Support\FormRequest;
 
 class OfferRequest extends FormRequest
 {
+    use NormalizesCommaSeparatedIds;
+
     public function authorize()
     {
         return true;
     }
 
-    /** tagIds / categoryIds may come from form-data as text: "1,2" -> [1, 2]. */
+    /** tagIds / categoryIds / delete*Ids may come from form-data as text: "1,2" -> [1, 2]. */
     protected function prepareForValidation()
     {
-        foreach (['tagIds', 'categoryIds'] as $field) {
-            $value = $this->input($field);
-
-            if (is_string($value) && trim($value) !== '') {
-                $this->merge([$field => array_values(array_filter(array_map('trim', explode(',', $value)), 'strlen'))]);
-            }
-        }
+        $this->normalizeCommaSeparatedIds([
+            'tagIds',
+            'categoryIds',
+            'deletePropertyIds',
+            'deleteTagIds',
+            'deleteCategoryIds',
+        ]);
     }
 
     public function rules()
@@ -61,6 +64,13 @@ class OfferRequest extends FormRequest
             'categoryIds.*' => 'integer|exists:offer_categories,id',
             'tagIds' => 'nullable|array',
             'tagIds.*' => 'integer|exists:offer_tags,id',
+
+            'deletePropertyIds' => 'nullable|array',
+            'deletePropertyIds.*' => 'integer',
+            'deleteTagIds' => 'nullable|array',
+            'deleteTagIds.*' => 'integer',
+            'deleteCategoryIds' => 'nullable|array',
+            'deleteCategoryIds.*' => 'integer',
 
             'seo' => 'nullable|array',
         ], SeoRule::rules('seo.', $offer?->seo, Offer::class), AcfRule::rules());
