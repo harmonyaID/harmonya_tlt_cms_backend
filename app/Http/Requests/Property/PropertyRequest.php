@@ -122,6 +122,10 @@ class PropertyRequest extends FormRequest
             'experienceIds' => 'nullable|array',
             'experienceIds.*' => 'integer|distinct|exists:experiences,id',
 
+            'experiences' => 'nullable|array',
+            'experiences.*.id' => 'required_with:experiences|integer|distinct|exists:experiences,id',
+            'experiences.*.order' => 'nullable|integer|min:0',
+
             'features' => 'nullable|array',
             'features.*.featureId' => 'required_with:features|integer|exists:setting_property_features,id',
             'features.*.value' => 'nullable|string',

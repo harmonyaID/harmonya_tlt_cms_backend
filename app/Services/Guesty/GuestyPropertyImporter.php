@@ -498,14 +498,38 @@ class GuestyPropertyImporter
             ],
             [
                 'title' => $listing['title'] ?? null,
-                'summary' => $description['summary'] ?? null,
-                'theSpace' => $description['space'] ?? null,
-                'guestAccess' => $description['access'] ?? null,
-                'theNeighborhood' => $description['neighborhood'] ?? null,
-                'gettingAround' => $description['transit'] ?? null,
-                'otherThingsToNote' => $description['notes'] ?? null,
+                'summary' => $this->toHtml($description['summary'] ?? null),
+                'theSpace' => $this->toHtml($description['space'] ?? null),
+                'guestAccess' => $this->toHtml($description['access'] ?? null),
+                'theNeighborhood' => $this->toHtml($description['neighborhood'] ?? null),
+                'gettingAround' => $this->toHtml($description['transit'] ?? null),
+                'otherThingsToNote' => $this->toHtml($description['notes'] ?? null),
             ]
         );
+    }
+
+    /**
+     * Convert Guesty plain-text newlines into HTML paragraphs/breaks for the CMS editor & website.
+     */
+    private function toHtml(?string $text): ?string
+    {
+        if ($text === null || trim($text) === '') {
+            return null;
+        }
+
+        if (preg_match('/<(p|br|div|ul|ol|li|h[1-6])\b/i', $text)) {
+            return $text;
+        }
+
+        $normalized = str_replace(["\r\n", "\r"], "\n", trim($text));
+        $paragraphs = preg_split("/\n{2,}/", $normalized) ?: [];
+
+        $html = array_map(function (string $paragraph): string {
+            $escaped = htmlspecialchars(trim($paragraph), ENT_QUOTES, 'UTF-8');
+            return '<p>' . str_replace("\n", '<br>', $escaped) . '</p>';
+        }, array_filter($paragraphs, static fn (string $p) => trim($p) !== ''));
+
+        return $html ? implode('', $html) : null;
     }
 
     /*
