@@ -499,11 +499,11 @@ class GuestyPropertyImporter
             [
                 'title' => $listing['title'] ?? null,
                 'summary' => $this->toHtml($description['summary'] ?? null),
-                'theSpace' => $this->toHtml($description['space'] ?? null),
-                'guestAccess' => $this->toHtml($description['access'] ?? null),
-                'theNeighborhood' => $this->toHtml($description['neighborhood'] ?? null),
-                'gettingAround' => $this->toHtml($description['transit'] ?? null),
-                'otherThingsToNote' => $this->toHtml($description['notes'] ?? null),
+                'theSpace' => $description['space'] ?? null,
+                'guestAccess' => $description['access'] ?? null,
+                'theNeighborhood' => $description['neighborhood'] ?? null,
+                'gettingAround' => $description['transit'] ?? null,
+                'otherThingsToNote' => $description['notes'] ?? null,
             ]
         );
     }
