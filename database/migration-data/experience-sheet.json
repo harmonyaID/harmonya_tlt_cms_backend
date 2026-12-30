@@ -1,0 +1,730 @@
+[
+  {
+    "name": "3 MONKEYS BEACH CLUB",
+    "type": "Eat",
+    "instagram": "@3monkeyslembongan",
+    "whatsapp": "+6281225352717",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "AMARA",
+    "type": "Eat",
+    "instagram": "@thetamarindresort",
+    "whatsapp": "+6282252525939",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "BALI ECO DELI",
+    "type": "Eat",
+    "instagram": "@baliecodeli",
+    "whatsapp": "6282137327521",
+    "website": "https://baliecodeli.net/",
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "BALIWOOD SOCIAL CLUB",
+    "type": "Eat",
+    "instagram": "@baliwoodsocialclub",
+    "whatsapp": "+6285336587904",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "BAR RIVA",
+    "type": "Eat",
+    "instagram": "@bar.riva.lembongan",
+    "whatsapp": "628113977995",
+    "website": "https://www.barriva.co/",
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "BARUNA WARUNG",
+    "type": "Eat",
+    "instagram": "@barunawarung1997",
+    "whatsapp": "+6281338950201",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "DAWN by Lago",
+    "type": "Eat",
+    "instagram": "@lago.bali",
+    "whatsapp": "+628113970300",
+    "website": "https://lagobali.com/",
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "DUSK by Lago",
+    "type": "Eat",
+    "instagram": "@lago.bali",
+    "whatsapp": "+628113970300",
+    "website": "https://lagobali.com/",
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "GINGER & JAMU",
+    "type": "Eat",
+    "instagram": "@gingerandjamu",
+    "whatsapp": "+6282134516106",
+    "website": "https://gingerandjamu.com/",
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "KALM KITCHEN",
+    "type": "Eat",
+    "instagram": "@kalmlembongan",
+    "whatsapp": "+628135398376",
+    "website": "https://www.kalmlembongan.com/",
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "KAYU LEMBONGAN",
+    "type": "Eat",
+    "instagram": "@kayulembongan",
+    "whatsapp": "+6287851806128",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "KOA DONUTS",
+    "type": "Eat",
+    "instagram": "@koadonuts",
+    "whatsapp": "+6282145788594",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "LA BIANCA NUSA LEMBONGAN",
+    "type": "Eat",
+    "instagram": "@labiancabali",
+    "whatsapp": "+6282146170742",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "MAMATI MOROCCAN RESTAURANT",
+    "type": "Eat",
+    "instagram": "@mamatilembongan",
+    "whatsapp": "6282144101456",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "MILO & OLIVER",
+    "type": "Eat",
+    "instagram": "@miloandolivercafe",
+    "whatsapp": "628133618262",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "NISI",
+    "type": "Eat",
+    "instagram": "@nisi.lembongan",
+    "whatsapp": "+6281930062023",
+    "website": "https://www.nisilembongan.co/",
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "NYOMAN'S WARUNG",
+    "type": "Eat",
+    "instagram": "@nyomans_warung_99",
+    "whatsapp": "+6282236293577",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "OHANA'S BEACH LOUNGE",
+    "type": "Eat",
+    "instagram": "@ohanaslembongan",
+    "whatsapp": "+6281139600787",
+    "website": "http://www.ohanas.co/",
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "PONTOON by Lago",
+    "type": "Eat",
+    "instagram": "@lago.bali",
+    "whatsapp": "+628113970300",
+    "website": "https://lagobali.com/",
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "THE GENERAL",
+    "type": "Eat",
+    "instagram": "@thegeneral.lembongan",
+    "whatsapp": null,
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "THE PLAYFUL TABLE BY MORIN",
+    "type": "Eat",
+    "instagram": "@morinresort",
+    "whatsapp": "+6281338979902",
+    "website": null,
+    "address": "Tamarind Bay, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "THE SAMPAN RESTAURANT",
+    "type": "Eat",
+    "instagram": "@thesampan.lembongan",
+    "whatsapp": "+6281323416722",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "TIGA CEMARA CAFE",
+    "type": "Eat",
+    "instagram": "@tigacemaracafe",
+    "whatsapp": null,
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "TIGERLILLY'S CAFE",
+    "type": "Eat",
+    "instagram": "@tigerlillys.cafe",
+    "whatsapp": "+628133832815",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "TIGERLILLYS BEACH SHACK",
+    "type": "Eat",
+    "instagram": "@thebeachshack.lembongan",
+    "whatsapp": null,
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "TIKI BAR & MORE",
+    "type": "Eat",
+    "instagram": "@tikibar_and_more",
+    "whatsapp": "+6281246793526",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "WARUNG CASSAVA",
+    "type": "Eat",
+    "instagram": "@warung_cassava",
+    "whatsapp": "+6282247734431",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "WAVE ISLAND COFFEE & EATERY",
+    "type": "Eat",
+    "instagram": "@waveisland.lembongan",
+    "whatsapp": "+6281337379813",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "WHITE CORNER COFFEE SHOP",
+    "type": "Eat",
+    "instagram": "@whitecornercoffeeshop",
+    "whatsapp": "+6282322889379",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "ALPONTE RISTORANTE",
+    "type": "Eat",
+    "instagram": "@alponte_ristorante",
+    "whatsapp": "+6281220001282",
+    "website": "https://www.alponte.id/",
+    "address": "Lembongan Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "CHEZ NYOMAN LEMBONGAN RESTAURANT",
+    "type": "Eat",
+    "instagram": "@cheznyoman",
+    "whatsapp": "+6282317793325",
+    "website": null,
+    "address": "Sandy Bay, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "HAI BAR & GRILL",
+    "type": "Eat",
+    "instagram": "@haibarandgrill",
+    "whatsapp": "628113856952",
+    "website": null,
+    "address": "Mushroom Bay, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "HAI RI ZEN",
+    "type": "Eat",
+    "instagram": "@hairizen",
+    "whatsapp": "+628113802122",
+    "website": "https://balihaicruises.com/dining/hai-ri-zen/",
+    "address": "Mushroom Bay, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "SANDY BAY BEACH CLUB",
+    "type": "Eat",
+    "instagram": "@sandybaylembongan",
+    "whatsapp": "+6282314691440",
+    "website": "https://sandybaylembongan.com/",
+    "address": "Sandy Bay, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "TALES BOOKCAFÉ",
+    "type": "Eat",
+    "instagram": "@tales.bookcafe",
+    "whatsapp": "+6282342178660",
+    "website": null,
+    "address": "Tamarind Bay, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "AURA CENINGAN RESTO",
+    "type": "Eat",
+    "instagram": "@auraceninganresto",
+    "whatsapp": "6282123437789",
+    "website": null,
+    "address": "Nusa Ceningan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "NEXT LEVEL CAFE & BAR",
+    "type": "Eat",
+    "instagram": "@nextlevelbali",
+    "whatsapp": "+6282236364574",
+    "website": null,
+    "address": "Nusa Ceningan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "SEA BREEZE CENINGAN",
+    "type": "Eat",
+    "instagram": "@seabreezeceningan",
+    "whatsapp": "+6281238507399",
+    "website": null,
+    "address": "Nusa Ceningan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "SUKU BEACH CLUB",
+    "type": "Eat",
+    "instagram": "@suku.beach",
+    "whatsapp": "+6282210130077",
+    "website": null,
+    "address": "Nusa Ceningan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "THE PALMS RESTAURANT",
+    "type": "Eat",
+    "instagram": "@thepalmsceningan",
+    "whatsapp": "+6282146565508",
+    "website": null,
+    "address": "Nusa Ceningan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "JETSKI LEMBONGAN ADVENTURE",
+    "type": "Play",
+    "instagram": "@jetskilembongan_adventure",
+    "whatsapp": "+6281337763128",
+    "website": "https://jetskilembongan.com/",
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "ZIPLINE CENINGAN",
+    "type": "Play",
+    "instagram": null,
+    "whatsapp": "+6282147050980",
+    "website": null,
+    "address": "Nusa Ceningan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "3 Monkeys Beach Club",
+    "type": "Play",
+    "instagram": "@3monkeyslembongan",
+    "whatsapp": "+6281225352717",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "BALI HAI CRUISES BEACH CLUB & PONTOON",
+    "type": "Play",
+    "instagram": "@balihaicruises_",
+    "whatsapp": "+628123827429",
+    "website": "https://balihaicruises.com/",
+    "address": "Mushroom Bay, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "Ohana’s Beach Lounge",
+    "type": "Play",
+    "instagram": "@ohanaslembongan",
+    "whatsapp": "+6281139600787",
+    "website": "http://www.ohanas.co/",
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "PONTOON by Lago",
+    "type": "Play",
+    "instagram": "@lago.bali",
+    "whatsapp": "+628113970300",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "Sandy Bay Beach Club",
+    "type": "Play",
+    "instagram": "@sandybaylembongan",
+    "whatsapp": "+6282314691440",
+    "website": "https://sandybaylembongan.com/",
+    "address": "Sandy Bay, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "Suku Beach Club",
+    "type": "Play",
+    "instagram": "@suku.beach",
+    "whatsapp": "+6282210130077",
+    "website": null,
+    "address": "Nusa Ceningan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "KALM COWORK LOUNGE",
+    "type": "Play",
+    "instagram": "@kalmcommunity",
+    "whatsapp": "+628135398376",
+    "website": "https://www.kalmlembongan.com/",
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "ALOEVERA SALON & SPA",
+    "type": "Play",
+    "instagram": "@aloeverasalonspa",
+    "whatsapp": "6281238328949",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "AQUAM SPA & SEAWEED BATHS",
+    "type": "Play",
+    "instagram": "@aquamspalembongan",
+    "whatsapp": "+6281233859310",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "GLO DAY SPA",
+    "type": "Play",
+    "instagram": null,
+    "whatsapp": null,
+    "website": null,
+    "address": "Sandy Bay, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "JAMU DAY SPA",
+    "type": "Play",
+    "instagram": null,
+    "whatsapp": "+6281236757448",
+    "website": null,
+    "address": "Sandy Bay, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "KARUNA ISLAND SPA",
+    "type": "Play",
+    "instagram": null,
+    "whatsapp": null,
+    "website": null,
+    "address": null
+  },
+  {
+    "name": "LEMBONGAN SURF & ORGANIC SPA",
+    "type": "Play",
+    "instagram": "@lembongansurfspa",
+    "whatsapp": "+6287890552819",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "MANTRA HOME SERVICE SPA LEMBONGAN",
+    "type": "Play",
+    "instagram": null,
+    "whatsapp": "+6282145355147",
+    "website": null,
+    "address": "Nusa Ceningan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "ROSIE'S NAIL BAR",
+    "type": "Play",
+    "instagram": "@rosies.nailbar.bali",
+    "whatsapp": "+6281996371478",
+    "website": "https://www.rosiesnailbar.com/",
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "SPRING SPA & SANCTUARY NUSA LEMBONGAN",
+    "type": "Play",
+    "instagram": "@spring_spa",
+    "whatsapp": "+6285239141775",
+    "website": "https://www.springspa.com/locations/bali/nusa-lembongan",
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "UMI NAIL BAR",
+    "type": "Play",
+    "instagram": "@umi.nailbar",
+    "whatsapp": "+6287880625811",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "BALI DIVING ACADEMY",
+    "type": "Play",
+    "instagram": "@balidivingacademy",
+    "whatsapp": "+62882002230194",
+    "website": "https://scubali.com/en/",
+    "address": "Mushroom Bay, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "BALI HAI DIVING ADVENTURES",
+    "type": "Play",
+    "instagram": "@balihaidiving.adventures",
+    "whatsapp": "+628113976058",
+    "website": null,
+    "address": "Mushroom Bay, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "SCUBA CENTER ASIA LEMBONGAN",
+    "type": "Play",
+    "instagram": "@scubacenterasia",
+    "whatsapp": "+6282247484788",
+    "website": "https://www.scubacenterasia.com/",
+    "address": "Mushroom Bay, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "SOBER DIVING CENTRE",
+    "type": "Play",
+    "instagram": "@soberdiving",
+    "whatsapp": "+6281226743688",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "CAPTAIN YIN YANG",
+    "type": "Play",
+    "instagram": "@captainyin_yang",
+    "whatsapp": "+6281353355215",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "KALM CHARTERS",
+    "type": "Play",
+    "instagram": "@kalmcharters",
+    "whatsapp": "+61418956939",
+    "website": "https://www.kalmcharters.com/",
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "NEMO ACTIVITIES LEMBONGAN",
+    "type": "Play",
+    "instagram": "@nemo_captain12",
+    "whatsapp": "+6285738257391",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "OCEAN ADVENTURES BY MORIN",
+    "type": "Play",
+    "instagram": "@morinresort",
+    "whatsapp": "+6281138008432",
+    "website": null,
+    "address": "Tamarind Bay, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "UTOPIA CATAMARAN",
+    "type": "Play",
+    "instagram": "@utopiacatamaran",
+    "whatsapp": "+6282313541763",
+    "website": "https://utopiacatamaran.com/",
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "LEMBONGAN SURF LESSONS",
+    "type": "Play",
+    "instagram": "@lembongansurflesson",
+    "whatsapp": "6282147419349",
+    "website": "http://lembongansurflesson.com/",
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "NUSA ISLANDS SURF SCHOOL",
+    "type": "Play",
+    "instagram": "@nusaislandssurfschool",
+    "whatsapp": "+6281237777653",
+    "website": "https://www.nusaislands.com/",
+    "address": "Mushroom Bay, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "JUNGLE PADEL LEMBONGAN",
+    "type": "Play",
+    "instagram": "@junglepadellembongan",
+    "whatsapp": "+628133841558",
+    "website": null,
+    "address": "Lembongan Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "LEMBONGAN PADEL CLUB",
+    "type": "Play",
+    "instagram": "@lembonganpadelclub",
+    "whatsapp": "+6281320071313",
+    "website": null,
+    "address": "Lembongan Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "SUNDECK by Lago",
+    "type": "Play",
+    "instagram": "@lago.bali",
+    "whatsapp": "+628113970300",
+    "website": "https://lagobali.com/",
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "ANAK SHACK",
+    "type": "Play",
+    "instagram": "@anakshack",
+    "whatsapp": "+61431569269",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "GEP'S DELI",
+    "type": "Play",
+    "instagram": "@geps.deli",
+    "whatsapp": "+628113703595",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "ISLAND CRAFT NUSA LEMBONGAN",
+    "type": "Play",
+    "instagram": "@islandcraft.nusalembongan",
+    "whatsapp": "+6281337799317",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "KAMAYA ISLAND",
+    "type": "Play",
+    "instagram": "@kamayaisland",
+    "whatsapp": "+6287782836977",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "NALU HOME DECOR & FASHION",
+    "type": "Play",
+    "instagram": "@nalulembongan",
+    "whatsapp": "+6285337723484",
+    "website": null,
+    "address": "Sandy Bay, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "NUSA ISLANDS WINES",
+    "type": "Play",
+    "instagram": "@nusaislandswines",
+    "whatsapp": "+6281237777653",
+    "website": null,
+    "address": "Mushroom Bay, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "QMART & WINE SHOP",
+    "type": "Play",
+    "instagram": "@qmart_wineshop",
+    "whatsapp": "+6281337257672",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "Buggy Hire, Scooter Rentals & Activities — MADE LEMBONGAN TRANSPORT",
+    "type": "Play",
+    "instagram": "@madelembongantransport",
+    "whatsapp": "+6281237823871",
+    "website": "https://madelembongantransport.com/",
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "ISLAND DISCOVERY CRUISE",
+    "type": "Play",
+    "instagram": "@balihaicruises_",
+    "whatsapp": "+628123827429",
+    "website": null,
+    "address": "Mushroom Bay, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "LEMOS PENIDA TOURS",
+    "type": "Play",
+    "instagram": "@lemos_penida_tours",
+    "whatsapp": "+6281339584528",
+    "website": null,
+    "address": "Mushroom Bay, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "KALM MOVEMENT SHALA",
+    "type": "Play",
+    "instagram": "@kalmcommunity",
+    "whatsapp": "+628135398376",
+    "website": "https://www.kalmlembongan.com/",
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "SHIZARU NUSA LEMBONGAN",
+    "type": "Play",
+    "instagram": "@myshizaru",
+    "whatsapp": "+6281330844029",
+    "website": "https://myshizaru.com/",
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "AGHA LEMBONGAN HOME SERVICE MASSAGE",
+    "type": "Wellness & Recovery",
+    "instagram": null,
+    "whatsapp": "6281353293426",
+    "website": null,
+    "address": "Lembongan Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "Island Fit at 3 Monkeys Beach Club",
+    "type": "Wellness & Recovery",
+    "instagram": "@islandfit_gym",
+    "whatsapp": "+6281225352717",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "K GYM LEMBONGAN",
+    "type": "Wellness & Recovery",
+    "instagram": "@kgymlembongan",
+    "whatsapp": "+6281239183938",
+    "website": null,
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "FIRM by Lago",
+    "type": "Wellness & Recovery",
+    "instagram": "@firm.bali",
+    "whatsapp": "+6282326381574",
+    "website": "https://lagobali.com/firm/",
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "ALL YOGA TRAINING",
+    "type": "Wellness & Recovery",
+    "instagram": "@allyogatraining",
+    "whatsapp": "33684808679",
+    "website": "https://www.allyogatraining.com/",
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  },
+  {
+    "name": "FIRM by Lago",
+    "type": "Wellness & Recovery",
+    "instagram": "@firm.bali",
+    "whatsapp": "+6282326381574",
+    "website": "https://lagobali.com/firm/",
+    "address": "Jungutbatu Village, Nusa Lembongan, Bali, 80771 Indonesia"
+  }
+]
