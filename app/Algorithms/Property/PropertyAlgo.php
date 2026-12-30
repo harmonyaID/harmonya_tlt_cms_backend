@@ -35,6 +35,7 @@ class PropertyAlgo
         'tagIds',
         'deleteTagIds',
         'experienceIds',
+        'experiences',
         'deleteExperienceIds',
         'features',
         'deleteFeatureIds',
@@ -337,6 +338,18 @@ class PropertyAlgo
             $syncData = [];
             foreach (array_values($request->experienceIds) as $index => $experienceId) {
                 $syncData[$experienceId] = ['order' => $index];
+            }
+
+            $this->property->experiences()->sync($syncData);
+        } elseif ($request->has('experiences') && is_array($request->experiences)) {
+            $syncData = [];
+            foreach (array_values($request->experiences) as $index => $item) {
+                $item = (array) $item;
+                if (!empty($item['id'])) {
+                    $syncData[(int) $item['id']] = [
+                        'order' => isset($item['order']) && $item['order'] !== '' ? (int) $item['order'] : $index,
+                    ];
+                }
             }
 
             $this->property->experiences()->sync($syncData);
