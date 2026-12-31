@@ -94,6 +94,15 @@ class DashboardController extends Controller
             'boat_contact_forms.createdAt'
         )->orderByDesc('total')->limit($limit)->get();
 
+        $topCountries = $inRange(
+            ContentVisitor::query()
+                ->whereNotNull('country')
+                ->where('country', '!=', '')
+                ->select('countryCode', 'country', DB::raw('count(*) as total'))
+                ->groupBy('countryCode', 'country'),
+            'createdAt'
+        )->orderByDesc('total')->limit($limit)->get();
+
         $reviews = fn (string $direction) => $inRange(
             PropertyVariantReview::query()
                 ->join('property_variants', 'property_variants.id', '=', 'property_variant_reviews.propertyVariantId')
@@ -132,6 +141,11 @@ class DashboardController extends Controller
                 'id' => $row->id,
                 'name' => $row->name,
                 'totalInquiries' => (int) $row->total,
+            ])->values(),
+            'topCountries' => $topCountries->map(fn ($row) => [
+                'countryCode' => $row->countryCode,
+                'country' => $row->country,
+                'totalVisitors' => (int) $row->total,
             ])->values(),
             'lowestRatedProperties' => $reviews('asc'),
             'highestRatedProperties' => $reviews('desc'),

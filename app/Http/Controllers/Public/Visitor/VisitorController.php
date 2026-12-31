@@ -7,6 +7,7 @@ use App\Http\Requests\Visitor\TrackVisitorRequest;
 use App\Models\Blog\Blog;
 use App\Models\Property\Property;
 use App\Models\Visitor\ContentVisitor;
+use App\Services\Visitor\VisitorCountryResolver;
 use Illuminate\Http\Request;
 
 class VisitorController extends Controller
@@ -25,7 +26,17 @@ class VisitorController extends Controller
             error(404, ucfirst($request->contentType) . ' not found');
         }
 
-        ContentVisitor::recordVisit($contentable, $request->ip(), $request->userAgent());
+        if ($request->boolean('acceptCookies', true)) {
+            $geo = app(VisitorCountryResolver::class)->resolve($request);
+
+            ContentVisitor::recordVisit(
+                $contentable,
+                $geo['ipAddress'],
+                $request->userAgent(),
+                $geo['countryCode'],
+                $geo['country']
+            );
+        }
 
         return success([
             'uniqueVisitorCount' => $contentable->uniqueVisitorCount(),

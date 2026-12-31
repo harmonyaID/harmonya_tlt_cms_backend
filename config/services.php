@@ -59,4 +59,8 @@ return [
         ],
     ],
 
+    'visitor' => [
+        'hash_secret' => env('VISITOR_HASH_SECRET', 'tlt-visitor-salt-v1'),
+    ],
+
 ];

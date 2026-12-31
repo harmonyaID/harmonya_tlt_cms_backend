@@ -194,6 +194,7 @@ class PropertyAlgo
             'amenities',
             'tags',
             'experiences.type.seo',
+            'experiences.area.seo',
             'experiences.tags',
             'experiences.seo',
             'seo',
