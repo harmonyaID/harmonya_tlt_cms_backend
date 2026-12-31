@@ -63,13 +63,13 @@ class ExperienceController extends Controller
 
     public function get(Request $request)
     {
-        $experiences = Experience::filter($request)->with('type', 'area', 'photos', 'seo', 'acf')->getOrPaginate($request);
+        $experiences = Experience::filter($request)->with('type', 'area.seo', 'photos', 'seo', 'acf')->getOrPaginate($request);
         return success(ExperienceParser::briefs($experiences), pagination: pagination($experiences));
     }
 
     public function detail($id)
     {
-        $experience = Experience::with('type', 'area', 'photos', 'seo', 'acf')->find($id);
+        $experience = Experience::with('type', 'area.seo', 'photos', 'seo', 'acf')->find($id);
         if (!$experience) errExperienceGet();
         return success(ExperienceParser::first($experience));
     }
