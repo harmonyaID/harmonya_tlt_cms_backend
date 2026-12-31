@@ -67,7 +67,7 @@ class Property extends BaseModel
     public const DETAIL_RELATIONS = [
         'type', 'sourceType', 'addresses', 'guestInfo', 'rooms.roomType', 'rooms.bedType',
         'availability', 'pricing', 'descriptions', 'photos', 'variants.photos', 'amenities',
-        'tags', 'seo', 'acf', 'features', 'experiences.type.seo', 'experiences.tags', 'experiences.seo',
+        'tags', 'seo', 'acf', 'features', 'experiences.type.seo', 'experiences.area.seo', 'experiences.tags', 'experiences.seo',
     ];
 
     public function variants(): HasMany

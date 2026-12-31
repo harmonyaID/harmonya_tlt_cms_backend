@@ -27,7 +27,7 @@ class ExperienceParser extends BaseParser
         return [
             'id' => $data->id,
             'type' => optional($data->type)->only('id', 'name'),
-            'area' => optional($data->area)->only('id', 'name'),
+            'area' => self::formatArea($data->area),
             'name' => $data->name,
             'excerpt' => $data->excerpt,
             'description' => $data->description,
@@ -67,7 +67,7 @@ class ExperienceParser extends BaseParser
         return [
             'id' => $data->id,
             'type' => optional($data->type)->only('id', 'name'),
-            'area' => optional($data->area)->only('id', 'name'),
+            'area' => self::formatArea($data->area),
             'name' => $data->name,
             'excerpt' => $data->excerpt,
             'address' => $data->address,
@@ -87,6 +87,19 @@ class ExperienceParser extends BaseParser
             }),
             'createdAt' => optional($data->createdAt)->format('d/m/Y H:i'),
             'seo' => SeoParser::first($data->seo),
+        ];
+    }
+
+    private static function formatArea($area): ?array
+    {
+        if (!$area) {
+            return null;
+        }
+
+        return [
+            'id' => $area->id,
+            'name' => $area->name,
+            'seo' => $area->seo ? ['slug' => $area->seo->slug] : null,
         ];
     }
 }

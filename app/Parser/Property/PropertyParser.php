@@ -158,26 +158,7 @@ class PropertyParser extends BaseParser
                 ? $data->experiences->pluck('id')->values()
                 : [],
             'experiences' => $data->relationLoaded('experiences')
-                ? $data->experiences->filter(fn ($exp) => $exp->isActive)->map(function ($exp) {
-                    $type = $exp->type;
-                    return [
-                        'id' => $exp->id,
-                        'name' => $exp->name,
-                        'type' => $type ? [
-                            'id' => $type->id,
-                            'name' => $type->name,
-                            'seo' => $type->seo ? ['slug' => $type->seo->slug] : null,
-                        ] : null,
-                        'thumbnail' => $exp->thumbnailUrl(),
-                        'excerpt' => $exp->excerpt,
-                        'tags' => $exp->tags->map(fn ($tag) => [
-                            'id' => $tag->id,
-                            'name' => $tag->name,
-                        ])->values(),
-                        'seo' => SeoParser::first($exp->seo),
-                        'order' => $exp->pivot->order ?? 0,
-                    ];
-                })->values()
+                ? $data->experiences->filter(fn ($exp) => $exp->isActive)->map(fn ($exp) => self::formatExperience($exp))->values()
                 : [],
 
         ];
@@ -258,28 +239,38 @@ class PropertyParser extends BaseParser
                 ? $data->experiences->pluck('id')->values()
                 : [],
             'experiences' => $data->relationLoaded('experiences')
-                ? $data->experiences->filter(fn ($exp) => $exp->isActive)->map(function ($exp) {
-                    $type = $exp->type;
-                    return [
-                        'id' => $exp->id,
-                        'name' => $exp->name,
-                        'type' => $type ? [
-                            'id' => $type->id,
-                            'name' => $type->name,
-                            'seo' => $type->seo ? ['slug' => $type->seo->slug] : null,
-                        ] : null,
-                        'thumbnail' => $exp->thumbnailUrl(),
-                        'excerpt' => $exp->excerpt,
-                        'tags' => $exp->tags->map(fn ($tag) => [
-                            'id' => $tag->id,
-                            'name' => $tag->name,
-                        ])->values(),
-                        'seo' => SeoParser::first($exp->seo),
-                        'order' => $exp->pivot->order ?? 0,
-                    ];
-                })->values()
+                ? $data->experiences->filter(fn ($exp) => $exp->isActive)->map(fn ($exp) => self::formatExperience($exp))->values()
                 : [],
 
+        ];
+    }
+
+    private static function formatExperience($exp): array
+    {
+        $type = $exp->type;
+        $area = $exp->area;
+
+        return [
+            'id' => $exp->id,
+            'name' => $exp->name,
+            'type' => $type ? [
+                'id' => $type->id,
+                'name' => $type->name,
+                'seo' => $type->seo ? ['slug' => $type->seo->slug] : null,
+            ] : null,
+            'area' => $area ? [
+                'id' => $area->id,
+                'name' => $area->name,
+                'seo' => $area->seo ? ['slug' => $area->seo->slug] : null,
+            ] : null,
+            'thumbnail' => $exp->thumbnailUrl(),
+            'excerpt' => $exp->excerpt,
+            'tags' => $exp->tags->map(fn ($tag) => [
+                'id' => $tag->id,
+                'name' => $tag->name,
+            ])->values(),
+            'seo' => SeoParser::first($exp->seo),
+            'order' => $exp->pivot->order ?? 0,
         ];
     }
 }
