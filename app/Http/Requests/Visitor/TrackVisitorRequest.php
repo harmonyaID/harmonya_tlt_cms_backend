@@ -27,6 +27,10 @@ class TrackVisitorRequest extends FormRequest
         return [
             'contentType' => 'required|string|in:blog,property',
             'contentId' => 'required|integer',
+            'acceptCookies' => 'nullable|boolean',
+            'ipAddress' => 'nullable|ip',
+            'countryCode' => 'nullable|string|max:10',
+            'country' => 'nullable|string|max:100',
         ];
     }
 }
